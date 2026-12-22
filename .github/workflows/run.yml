@@ -1,0 +1,27 @@
+name: run-on-server
+# Runs the script named in RUN_SCRIPT on the Contabo server whenever it changes on main.
+on:
+  push:
+    branches: [main]
+    paths: ["RUN_SCRIPT", "scripts/**"]
+  workflow_dispatch:
+concurrency: { group: server, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare SSH
+        env: { KEY: "${{ secrets.DEPLOY_SSH_KEY }}", HOST: "${{ secrets.SERVER_HOST }}" }
+        run: |
+          test -n "$KEY" && test -n "$HOST" || { echo "Missing DEPLOY_SSH_KEY or SERVER_HOST secret"; exit 1; }
+          mkdir -p ~/.ssh && printf '%s\n' "$KEY" > ~/.ssh/id && chmod 600 ~/.ssh/id
+          ssh-keyscan -T 15 "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+      - name: Run script
+        env: { HOST: "${{ secrets.SERVER_HOST }}" }
+        run: |
+          S="scripts/$(tr -d ' \r\n' < RUN_SCRIPT)"
+          echo "Running $S on server"; test -f "$S"
+          scp -i ~/.ssh/id -q "$S" root@"$HOST":/root/run.sh
+          ssh -i ~/.ssh/id root@"$HOST" 'bash /root/run.sh'
