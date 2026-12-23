@@ -3,7 +3,12 @@
 # Keeps 7 days on the server; uploads to Cloudflare R2 once /opt/svpt/set-r2.sh has been run.
 set -euo pipefail
 D=/opt/svpt
-apt-get install -yq rclone >/dev/null
+# current rclone (Ubuntu's older build gets 501 errors from R2)
+if ! rclone version 2>/dev/null | head -1 | grep -qE 'v1\.(6[5-9]|[7-9][0-9])'; then
+  apt-get remove -yq rclone >/dev/null 2>&1 || true
+  curl -fsSL https://rclone.org/install.sh | bash >/dev/null 2>&1 || true
+fi
+rclone version | head -1
 
 cat > $D/backup.sh <<'EOF'
 #!/bin/bash
@@ -67,6 +72,7 @@ if [ -f /root/.config/rclone/rclone.conf ]; then
   rm -f /tmp/r2test.txt
 fi
 echo "== first backup now"
-$D/backup.sh
+$D/backup.sh || echo "backup finished with an error - see above"
 ls -lh $D/backups | tail -3
+tail -2 $D/backups/backup.log 2>/dev/null || true
 echo "backup installed (every 6 hours)"
