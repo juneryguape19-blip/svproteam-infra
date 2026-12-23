@@ -22,7 +22,7 @@ else
 fi
 chmod 600 .env
 
-cat > caddy/Caddyfile <<'EOF'
+[ -f caddy/Caddyfile ] || cat > caddy/Caddyfile <<'EOF'
 {$N8N_DOMAIN} {
   encode gzip
   reverse_proxy n8n:5678
