@@ -9,6 +9,7 @@ cat > $D/backup.sh <<'EOF'
 #!/bin/bash
 set -euo pipefail
 cd /opt/svpt
+export RCLONE_BIND=0.0.0.0  # IPv4 only: R2 key is limited to this server's IPv4
 TS=$(date +%Y%m%d-%H%M)
 OUT=backups/$TS
 mkdir -p "$OUT"
@@ -28,6 +29,7 @@ chmod 700 $D/backup.sh
 cat > $D/set-r2.sh <<'EOF'
 #!/bin/bash
 # Asks for the R2 keys without showing them and saves them for rclone (root only).
+export RCLONE_BIND=0.0.0.0
 read -rp "Cloudflare account ID: " ACC
 read -rp "R2 Access Key ID: " KID
 read -rsp "R2 Secret Access Key (hidden): " SEC; echo
@@ -58,6 +60,12 @@ chmod 700 $D/set-r2.sh
 echo "0 */6 * * * root /opt/svpt/backup.sh >> /opt/svpt/backups/cron.log 2>&1" > /etc/cron.d/svpt-backup
 chmod 644 /etc/cron.d/svpt-backup
 
+echo "== R2 check (uses saved key, if any)"
+if [ -f /root/.config/rclone/rclone.conf ]; then
+  echo test > /tmp/r2test.txt
+  if RCLONE_BIND=0.0.0.0 rclone copy /tmp/r2test.txt r2:svpt-n8n-backups/ 2>/dev/null && RCLONE_BIND=0.0.0.0 rclone deletefile r2:svpt-n8n-backups/r2test.txt 2>/dev/null; then echo "R2 connected"; else echo "R2 still failing"; fi
+  rm -f /tmp/r2test.txt
+fi
 echo "== first backup now"
 $D/backup.sh
 ls -lh $D/backups | tail -3
