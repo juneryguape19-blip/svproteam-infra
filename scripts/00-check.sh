@@ -4,4 +4,3 @@ set -e
 echo "== host"; hostname; uname -r; . /etc/os-release; echo "$PRETTY_NAME"
 echo "== resources"; nproc; free -h | sed -n 2p; df -h / | tail -1
 echo "== uptime"; uptime
-# 2026-12-23T16:23:53Z
