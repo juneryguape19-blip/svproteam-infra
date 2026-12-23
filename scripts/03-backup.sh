@@ -18,7 +18,9 @@ export RCLONE_BIND=0.0.0.0  # IPv4 only: R2 key is limited to this server's IPv4
 TS=$(date +%Y%m%d-%H%M)
 OUT=backups/$TS
 mkdir -p "$OUT"
-docker compose exec -T postgres pg_dump -U n8n -d n8n -Fc > "$OUT/n8n.dump" </dev/null
+for DB in $(docker compose exec -T postgres psql -U n8n -d n8n -Atc "SELECT datname FROM pg_database WHERE NOT datistemplate AND datname<>'postgres'" </dev/null); do
+  docker compose exec -T postgres pg_dump -U n8n -d "$DB" -Fc > "$OUT/$DB.dump" </dev/null
+done
 docker compose exec -T n8n sh -c 'rm -rf /tmp/bk && mkdir -p /tmp/bk/wf /tmp/bk/cred && n8n export:workflow --all --separate --output=/tmp/bk/wf >/dev/null && n8n export:credentials --all --separate --output=/tmp/bk/cred >/dev/null; true' </dev/null
 docker compose cp n8n:/tmp/bk "$OUT/export" >/dev/null
 tar -czf "backups/svpt-$TS.tar.gz" -C backups "$TS" && rm -rf "$OUT"
