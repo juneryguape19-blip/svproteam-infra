@@ -18,8 +18,8 @@ docker compose cp n8n:/tmp/bk "$OUT/export" >/dev/null
 tar -czf "backups/svpt-$TS.tar.gz" -C backups "$TS" && rm -rf "$OUT"
 find backups -name 'svpt-*.tar.gz' -mtime +7 -delete
 if [ -f /root/.config/rclone/rclone.conf ]; then
-  rclone copy "backups/svpt-$TS.tar.gz" r2:svpt-n8n-backups/ --s3-no-check-bucket
-  rclone delete r2:svpt-n8n-backups/ --min-age 30d --s3-no-check-bucket || true
+  rclone copy "backups/svpt-$TS.tar.gz" r2:svpt-n8n-backups/
+  rclone delete r2:svpt-n8n-backups/ --min-age 30d || true
 fi
 echo "$(date '+%F %T') ok svpt-$TS.tar.gz" >> backups/backup.log
 EOF
@@ -28,10 +28,11 @@ chmod 700 $D/backup.sh
 cat > $D/set-r2.sh <<'EOF'
 #!/bin/bash
 # Asks for the R2 keys without showing them and saves them for rclone (root only).
-set -e
 read -rp "Cloudflare account ID: " ACC
 read -rp "R2 Access Key ID: " KID
 read -rsp "R2 Secret Access Key (hidden): " SEC; echo
+ACC=$(echo "$ACC" | tr -d '[:space:]'); KID=$(echo "$KID" | tr -d '[:space:]'); SEC=$(echo "$SEC" | tr -d '[:space:]')
+echo "lengths: account ${#ACC} (should be 32), key id ${#KID} (should be 32), secret ${#SEC} (should be 64)"
 mkdir -p /root/.config/rclone
 umask 077
 cat > /root/.config/rclone/rclone.conf <<CONF
@@ -41,9 +42,16 @@ provider = Cloudflare
 access_key_id = $KID
 secret_access_key = $SEC
 endpoint = https://$ACC.r2.cloudflarestorage.com
+region = auto
+no_check_bucket = true
 CONF
-rclone lsd r2: >/dev/null 2>&1 || true
-rclone ls r2:svpt-n8n-backups --s3-no-check-bucket >/dev/null && echo "R2 connected" || echo "R2 check failed - check the keys"
+echo test > /tmp/r2test.txt
+if rclone copy /tmp/r2test.txt r2:svpt-n8n-backups/ 2>/tmp/r2err.txt && rclone deletefile r2:svpt-n8n-backups/r2test.txt 2>>/tmp/r2err.txt; then
+  echo "R2 connected"
+else
+  echo "R2 check failed:"; grep -oiE "(AccessDenied|InvalidAccessKeyId|SignatureDoesNotMatch|Unauthorized|NoSuchBucket|no such host|[^ ]*error[^.]*)" /tmp/r2err.txt | sort -u | head -5
+fi
+rm -f /tmp/r2test.txt /tmp/r2err.txt
 EOF
 chmod 700 $D/set-r2.sh
 
