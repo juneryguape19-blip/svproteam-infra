@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lending Kit · Log in</title><link rel="stylesheet" href="app.css"><meta name="robots" content="noindex"></head>
+<body>
+<header><span class="brand">SVProTeam</span><b>Lending Kit</b></header>
+<main style="max-width:420px">
+  <div class="card" id="box">
+    <h2 style="margin:0 0 6px">Office log in</h2>
+    <p class="mut sm" style="margin:0 0 10px">Enter your work email. We will send a login link that works once and expires in 15 minutes. No password needed.</p>
+    <form id="f"><label>Work email</label><input id="email" type="email" autocomplete="email" required>
+      <div style="margin-top:12px"><button id="go">Send login link</button></div></form>
+    <div id="m"></div>
+  </div>
+</main>
+<script src="app.js"></script>
+<script>
+const box = document.getElementById('box'), m = document.getElementById('m');
+const token = new URLSearchParams(location.search).get('token');
+if (LK.store.get('lk_t') && !token) location.replace('admin.html');
+if (token) {
+  box.innerHTML = '<h2 style="margin:0">Opening your dashboard…</h2><div id="m2"></div>';
+  history.replaceState(null, '', 'login.html');
+  LK.call('login_verify', { token }).then(r => {
+    if (r.ok) { LK.store.set('lk_t', r.session); LK.store.set('lk_me', JSON.stringify({ name: r.name, role: r.role, company: r.company })); location.replace('admin.html'); }
+    else box.innerHTML = '<h2 style="margin:0 0 8px">Link not valid</h2><p class="mut">' + LK.esc(r.error || 'Please request a new link.') + '</p><a class="btn" href="login.html">Request a new link</a>';
+  }).catch(() => { box.innerHTML = '<p>Could not connect. Check your internet and open the link again.</p>'; });
+}
+document.getElementById('f') && document.getElementById('f').addEventListener('submit', async e => {
+  e.preventDefault(); const b = document.getElementById('go'); b.disabled = true;
+  try {
+    const r = await LK.call('login_request', { email: document.getElementById('email').value });
+    if (r.error) LK.msg(m, r.error); else LK.msg(m, 'If this email belongs to an office account, a login link is on its way. Check your inbox (and spam folder).', true);
+  } catch (err) { LK.msg(m, 'Could not connect. Please try again.'); }
+  b.disabled = false;
+});
+</script>
+</body></html>

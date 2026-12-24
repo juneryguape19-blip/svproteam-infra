@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My loan record</title><link rel="stylesheet" href="app.css"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"></head>
+<body>
+<header><span class="brand">Lending Kit</span><b id="co">My loan record</b></header>
+<main style="max-width:560px" id="main">
+  <div class="card"><h3 style="margin:0 0 6px">Open your loan record</h3><p class="mut sm">Enter the last 4 digits of the mobile number you gave the lender.</p>
+    <form id="f"><input id="pin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" placeholder="••••" style="font-size:22px;letter-spacing:.4em;text-align:center">
+    <div style="margin-top:12px"><button>Open</button></div></form><div id="m"></div></div>
+</main>
+<script src="app.js"></script>
+<script>
+const K = new URLSearchParams(location.search).get('k');
+let tries = 0;
+document.getElementById('f').onsubmit = async e => { e.preventDefault(); const m = document.getElementById('m');
+  if (++tries > 5) return LK.msg(m, 'Too many tries. Please ask your collector or office for help.');
+  try { const r = await LK.call('b_ledger', { k: K, pin: document.getElementById('pin').value });
+    if (r.error) return LK.msg(m, 'That does not match. Please check the last 4 digits of your mobile number.');
+    document.getElementById('co').textContent = r.company;
+    document.getElementById('main').innerHTML = '<h2 style="margin:4px 0 14px">Hello, ' + LK.esc(r.name) + '</h2>' + r.loans.map(l =>
+      '<div class="card"><div class="row"><b class="grow">' + LK.esc(l.loan_no) + '</b><span class="tag">' + LK.freq(l.frequency) + ' ' + LK.peso(l.installment) + '</span></div>' +
+      '<div class="kpis" style="margin-top:10px"><div class="kpi"><div class="l">Total</div><div class="v">' + LK.peso(l.total) + '</div></div><div class="kpi"><div class="l">Paid</div><div class="v">' + LK.peso(l.paid) + '</div></div><div class="kpi"><div class="l">Balance</div><div class="v">' + LK.peso(l.balance) + '</div></div></div>' +
+      '<table><thead><tr><th>Date</th><th>Receipt</th><th>Collector</th><th class="r">Amount</th></tr></thead><tbody>' + (l.payments.map(p => '<tr><td>' + p.date + '</td><td>' + LK.esc(p.receipt) + '</td><td>' + LK.esc(p.collector) + '</td><td class="r">' + LK.peso(p.amount) + '</td></tr>').join('') || '<tr><td colspan="4" class="mut">No payments recorded in the app yet. Earlier payments are included in "Paid".</td></tr>') + '</tbody></table></div>').join('') +
+      '<p class="mut sm center">If a payment you made is missing, tell your lender\'s office and show your receipt.</p>';
+  } catch (err) { LK.msg(m, 'Could not connect. Please try again.'); } };
+</script>
+</body></html>
