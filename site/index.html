@@ -1,0 +1,153 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SVProTeam Automation — Accountable field teams</title>
+<meta name="description" content="Automation for field sales and lending teams: GPS attendance, on-the-spot collections with receipts, remittance matching and automatic reports.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:#000;color:#f5f5f7;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.55}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+.orb{position:fixed;border-radius:50%;filter:blur(100px);opacity:.32;z-index:0;pointer-events:none;animation:float 20s ease-in-out infinite}
+.orb.a{width:520px;height:520px;background:#4c1d95;top:-160px;left:-140px}.orb.b{width:460px;height:460px;background:#0f766e;bottom:-180px;right:-120px;animation-delay:-7s}
+@keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(50px,-40px)}}
+.wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;z-index:5;backdrop-filter:blur(14px);background:rgba(0,0,0,.55);border-bottom:1px solid rgba(255,255,255,.08)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em}
+.dot{width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,#5eead4,#a78bfa);box-shadow:0 0 18px #5eead4}
+.links{display:flex;gap:22px;align-items:center}.links a{color:#cbd5e1;text-decoration:none;font-size:14px;font-weight:500}.links a:hover{color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;border:0;border-radius:12px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;transition:.2s}
+.btn.w{background:linear-gradient(135deg,#5eead4,#a78bfa);color:#04110f}.btn.w:hover{box-shadow:0 0 30px rgba(94,234,212,.4);transform:translateY(-1px)}
+.btn.o{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.3)}.btn.o:hover{border-color:#fff}
+.btn.d{background:linear-gradient(135deg,#14b8a6,#7c3aed);color:#fff}.btn.sm{padding:9px 16px;font-size:14px}
+.hero{padding:96px 0 70px;text-align:center}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);color:#cbd5e1;background:rgba(255,255,255,.04);margin-bottom:22px}
+h1{font-size:clamp(36px,6vw,66px);font-weight:800;letter-spacing:-.04em;line-height:1.04}
+.grad{background:linear-gradient(90deg,#f1f5f9,#5eead4 50%,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{max-width:700px;margin:22px auto 0;color:#94a3b8;font-size:clamp(16px,2vw,19px)}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+section{padding:70px 0}.sh{text-align:center;margin-bottom:38px}.sh h2{font-size:clamp(28px,4vw,42px);font-weight:800;letter-spacing:-.03em}.sh p{color:#94a3b8;margin-top:10px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.card{background:linear-gradient(180deg,rgba(17,24,32,.92),rgba(8,10,14,.94));color:#e5e7eb;border:1px solid rgba(94,234,212,.14);border-radius:22px;padding:26px;box-shadow:0 20px 60px rgba(0,0,0,.7);backdrop-filter:blur(6px);transition:.3s}.card:hover{border-color:rgba(94,234,212,.4);box-shadow:0 0 40px rgba(94,234,212,.12)}
+.prob{display:inline-block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#fda4af;background:rgba(244,63,94,.12);border:1px solid rgba(244,63,94,.3);padding:4px 10px;border-radius:999px}
+.card h3{font-size:20px;font-weight:800;letter-spacing:-.02em;margin:12px 0 4px}.card .q{color:#9ca3af;font-size:14px;margin-bottom:14px}
+.fab{border-top:1px solid rgba(255,255,255,.08);padding-top:12px;display:grid;gap:9px}
+.fab div{font-size:14px;color:#d1d5db;display:grid;grid-template-columns:92px 1fr;gap:6px;align-items:baseline}.fab b{display:inline-block;min-width:82px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#5eead4}
+.prod{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.prod .card ul{margin:12px 0 0 18px;color:#d1d5db;font-size:15px}.prod .card li{margin:6px 0}
+.goal{background:linear-gradient(135deg,rgba(124,58,237,.18),rgba(8,145,178,.14));border:1px solid rgba(255,255,255,.12);border-radius:26px;padding:44px 32px;text-align:center}
+.goal h2{font-size:clamp(26px,3.6vw,38px);font-weight:800;letter-spacing:-.03em}.goal p{max-width:760px;margin:16px auto 0;color:#cbd5e1;font-size:17px}
+.gfab{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:28px;text-align:left}
+.gfab div{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:18px}.gfab b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#a5f3fc;margin-bottom:6px}.gfab span{color:#e2e8f0;font-size:15px}
+.priv{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.priv .card h3{font-size:17px;margin-top:0}.priv .card p{color:#9ca3af;font-size:14px;margin-top:6px}
+footer{padding:40px 0 110px;color:#64748b;font-size:13px;text-align:center;border-top:1px solid rgba(255,255,255,.08)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}.modal .card{width:100%;max-width:520px;max-height:92vh;overflow:auto}
+label{display:block;font-size:13px;font-weight:600;color:#cbd5e1;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px 14px;border:1px solid rgba(255,255,255,.12);border-radius:12px;font:inherit;font-size:15px;color:#f1f5f9;background:rgba(255,255,255,.04);outline:none}select option{background:#0b0f14}
+input:focus,select:focus,textarea:focus{border-color:#5eead4;background:rgba(94,234,212,.05);box-shadow:0 0 0 4px rgba(94,234,212,.1)}
+.slots{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.slot{padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#e5e7eb;cursor:pointer;font-weight:600;font-size:13px}.slot.on{background:#5eead4;color:#04201c;border-color:#5eead4}
+.err{color:#fda4af;font-size:13px;font-weight:600;margin-top:10px;min-height:18px}.muted{color:#94a3b8;font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#chatBtn{position:fixed;right:20px;bottom:20px;z-index:15;display:flex;align-items:center;gap:10px;background:#0b0f14;color:#e5e7eb;border:1px solid rgba(94,234,212,.35)!important;border:0;border-radius:999px;padding:12px 18px 12px 12px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 30px rgba(34,211,238,.35)}
+.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#14b8a6,#7c3aed);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px}
+#chat{position:fixed;right:20px;bottom:20px;z-index:16;width:min(400px,calc(100vw - 24px));height:min(620px,calc(100vh - 40px));background:#07090c;color:#e5e7eb;border:1px solid rgba(94,234,212,.25);border-radius:22px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 20px 70px rgba(0,0,0,.7),0 0 40px rgba(124,58,237,.3)}
+.ch{display:flex;align-items:center;gap:10px;padding:14px 16px;background:#0b0f14;color:#fff;border-bottom:1px solid rgba(255,255,255,.08)}.ch .t{flex:1}.ch .t b{display:block}.ch .t span{font-size:12px;color:#a5f3fc}.ch button{background:none;border:0;color:#fff;font-size:22px;cursor:pointer}
+#msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:#07090c}
+.m{max-width:85%;padding:10px 13px;border-radius:14px;font-size:14px;white-space:pre-wrap;word-wrap:break-word}.m.a{background:#111820;border:1px solid rgba(255,255,255,.08);color:#e5e7eb;align-self:flex-start;border-bottom-left-radius:4px}.m.u{background:linear-gradient(135deg,#0f766e,#5b21b6);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.typing{font-size:13px;color:#5eead4;padding:0 16px 8px;display:none}
+.ci{display:flex;gap:8px;padding:12px;border-top:1px solid rgba(255,255,255,.08)}.ci input{flex:1}.ci button{padding:0 16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 10px;background:#07090c}.chip{font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid rgba(94,234,212,.3);background:rgba(94,234,212,.06);color:#99f6e4;cursor:pointer}
+@media(max-width:720px){.links a.hide{display:none}.two{grid-template-columns:1fr}}
+.term{position:fixed;z-index:0;pointer-events:none;font:12px/1.55 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:rgba(94,234,212,.55);width:300px;height:150px;overflow:hidden;padding:10px 12px;border:1px solid rgba(94,234,212,.12);border-radius:10px;background:rgba(4,8,10,.45);opacity:.55;-webkit-mask-image:linear-gradient(180deg,transparent,#000 30%);mask-image:linear-gradient(180deg,transparent,#000 30%)}
+.term .h{color:rgba(167,139,250,.7)}.term .k{color:rgba(250,204,21,.6)}.term .c{display:inline-block;width:7px;height:13px;background:#5eead4;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}.scan{position:fixed;inset:0;z-index:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.015) 0 1px,transparent 1px 3px)}
+@media(max-width:900px){.term{width:220px;height:110px;font-size:10.5px;opacity:.35}.term.t3,.term.t4,.term.t5{display:none}}@media(max-width:600px){.term.t1{display:none}.term{width:calc(100vw - 32px)}}
+</style></head><body>
+<canvas id="bg"></canvas><div class="orb a"></div><div class="scan"></div><div class="term t0" style="top:84px;left:16px"></div><div class="term t1" style="top:84px;right:16px"></div><div class="term t2" style="bottom:24px;left:16px"></div><div class="term t3" style="top:46%;left:12px"></div><div class="term t4" style="top:58%;right:12px"></div><div class="term t5" style="bottom:110px;right:16px"></div><div class="orb b"></div>
+<nav><div class="wrap"><div class="brand"><span class="dot"></span>SVProTeam Automation</div><div class="links"><a class="hide" href="#solutions">Solutions</a><a class="hide" href="#products">Products</a><a class="hide" href="#privacy">Data privacy</a><button class="btn w sm" onclick="openBook()">Book a meeting</button></div></div></nav>
+<div class="wrap">
+<header class="hero"><span class="pill">Automation for field sales and lending teams</span>
+<h1><span class="grad">Every peso, every hour,<br>accounted for.</span></h1>
+<p class="lead">Loose field systems leave room for unrecorded collections, fake attendance and wasted duty hours. We automate the proof: GPS-stamped attendance and payments, instant receipts, remittance matching and reports that send themselves.</p>
+<div class="cta"><button class="btn w" onclick="openBook()">Book a meeting</button><button class="btn o" onclick="openChat()">Talk to Aira, our consultant</button></div></header>
+
+<section id="solutions"><div class="sh"><h2>The problems we solve</h2><p>Each solution: the feature, what makes it work, and what your company gains.</p></div>
+<div class="grid">
+<div class="card"><span class="prob">Problem</span><h3>Collections that never reach the office</h3><p class="q">Payments not recorded, fake receipts, borrowers told they still owe.</p><div class="fab"><div><b>Feature</b> On-the-spot payment recording with official receipt</div><div><b>Attributes</b> Amount, time and GPS on every payment; cannot be edited by the collector; receipt sent to the borrower</div><div><b>Benefit</b> Every peso has a time, a place and a receipt number</div></div></div>
+<div class="card"><span class="prob">Problem</span><h3>Short remittances</h3><p class="q">Cash collected in the field does not match what is turned over.</p><div class="fab"><div><b>Feature</b> Daily remittance matching</div><div><b>Attributes</b> Recorded collections vs remitted cash per collector, shortages flagged at once</div><div><b>Benefit</b> Exact daily accountability without manual reconciliation</div></div></div>
+<div class="card"><span class="prob">Problem</span><h3>Attendance you cannot trust</h3><p class="q">Time-ins made for others, hidden lateness, absences reported as field work.</p><div class="fab"><div><b>Feature</b> GPS attendance from the assigned area</div><div><b>Attributes</b> Time in, breaks and time out on the employee's own phone; late in grey, absent in red; PDF any time</div><div><b>Benefit</b> Honest records and lower transport costs</div></div></div>
+<div class="card"><span class="prob">Problem</span><h3>Duty hours used for personal errands</h3><p class="q">Long breaks and side trips that no supervisor can see.</p><div class="fab"><div><b>Feature</b> On-duty movement with area approval</div><div><b>Attributes</b> Location during work hours only, with consent; leaving the area needs approval</div><div><b>Benefit</b> Duty hours spent on the work you pay for</div></div></div>
+<div class="card"><span class="prob">Problem</span><h3>Renewals decided by favouritism</h3><p class="q">Hard-to-collect borrowers renewed on a field officer's word.</p><div class="fab"><div><b>Feature</b> Automated borrower evaluation</div><div><b>Attributes</b> Colour from the payment record: Blue, Yellow, Red; every delay labelled</div><div><b>Benefit</b> Fair, fast decisions with one rule for everyone</div></div></div>
+<div class="card"><span class="prob">Problem</span><h3>Reporting that eats the day</h3><p class="q">Staff stay late compiling sheets from papers and messages.</p><div class="fab"><div><b>Feature</b> Automatic reports at your cut-off</div><div><b>Attributes</b> Excel emailed daily; live dashboard of target vs collected</div><div><b>Benefit</b> Hours saved every day for real work</div></div></div>
+</div></section>
+
+<section id="products"><div class="sh"><h2>Two kits, built around your system</h2><p>Final setup follows your house rules, your areas and your roles.</p></div>
+<div class="prod"><div class="card"><span class="pill" style="color:#c4b5fd;border-color:rgba(167,139,250,.35);background:rgba(167,139,250,.08);margin:0">For sales teams</span><h3>Sales Team Kit</h3><ul><li>Personal application link and QR for every agent</li><li>Agent dashboard with manual entry or photo of the paper form</li><li>Admin tracker and daily Excel report</li><li>Fields set to your industry</li></ul></div>
+<div class="card"><span class="pill" style="color:#99f6e4;border-color:rgba(94,234,212,.35);background:rgba(94,234,212,.08);margin:0">For lending companies</span><h3>Lending Kit</h3><ul><li>Collector app with GPS payments and receipts</li><li>Borrower's own loan record</li><li>Target vs collected, live, by area and collector</li><li>Remittance matching, attendance and borrower evaluation</li></ul></div></div></section>
+
+<section><div class="goal"><h2>Our goal</h2><p>SVProTeam helps companies run honest, efficient field operations: protecting their money, their people's time and their customers' trust, while the company keeps full control of its own data.</p>
+<div class="gfab"><div><b>Feature</b><span>Automation that records proof at the moment work happens</span></div><div><b>Attributes</b><span>Time, place and person on every entry; rules applied the same way to everyone</span></div><div><b>Benefit</b><span>Fewer losses, fair treatment of staff and borrowers, and time back for growth</span></div></div></div></section>
+
+<section id="privacy"><div class="sh"><h2>Your data stays yours</h2><p>Strict data retention under the Data Privacy Act of 2012.</p></div>
+<div class="priv"><div class="card"><h3>30 days at most</h3><p>We keep records for no more than 30 days after each report cut-off, then delete them with written confirmation.</p></div><div class="card"><h3>Your own database</h3><p>Permanent records move to a database you control, on your server or hosted with keys only you hold.</p></div><div class="card"><h3>No entry without you</h3><p>Technical work inside your dashboard only with your approval, someone from your team present, and every action logged.</p></div></div></section>
+</div>
+<footer><div class="wrap">© SVProTeam Automation · Ormoc City, Leyte, Philippines</div></footer>
+
+<div class="modal" id="bm"><div class="card"><h3 style="margin:0 0 4px">Book a meeting</h3><p class="muted">Pick a time that works for you. Meetings are free and last about 30 minutes.</p>
+<form id="bf"><label>Available times *</label><div class="slots" id="slots"><span class="muted">Loading…</span></div>
+<div class="two"><div><label>Full name *</label><input name="name" required maxlength="100"></div><div><label>Position</label><input name="position" maxlength="80"></div></div>
+<label>Company *</label><input name="company" required maxlength="120">
+<div class="two"><div><label>Mobile *</label><input name="phone" required maxlength="20" inputmode="tel"></div><div><label>Email</label><input name="email" type="email" maxlength="120"></div></div>
+<div class="two"><div><label>Industry</label><select name="industry"><option>Lending</option><option>Sales / distribution</option><option>Telco</option><option>Retail</option><option>Other</option></select></div><div><label>Field team size</label><select name="team_size"><option>1–10</option><option>11–30</option><option>31–100</option><option>100+</option></select></div></div>
+<label>What would you like to solve?</label><textarea name="notes" rows="3" maxlength="600"></textarea>
+<button class="btn d" style="width:100%;margin-top:18px">Confirm booking</button><button type="button" class="btn o" style="width:100%;margin-top:8px" onclick="closeBook()">Cancel</button><div class="err" id="berr"></div></form>
+<div id="bdone" style="display:none;text-align:center;padding:20px 0"><h3>✓ You're booked</h3><p class="muted" id="bmsg" style="margin-top:8px"></p><button class="btn d" style="margin-top:16px" onclick="closeBook()">Close</button></div></div></div>
+
+<button id="chatBtn" onclick="openChat()"><span class="av">A</span>Chat with Aira</button>
+<div id="chat"><div class="ch"><span class="av">A</span><div class="t"><b>Aira</b><span>SVProTeam Automation Consultant</span></div><button onclick="closeChat()" aria-label="Close">×</button></div>
+<div id="msgs"></div><div class="typing" id="typing">Aira is typing…</div>
+<div class="chips" id="chips"><span class="chip">Our collectors don't remit everything</span><span class="chip">Attendance problems in the field</span><span class="chip">Paano ang pricing?</span><span class="chip">Book a meeting</span></div>
+<form class="ci" id="cf"><input id="ct" placeholder="Type your message…" maxlength="800" autocomplete="off"><button class="btn d">Send</button></form></div>
+
+<script>
+const API=location.origin+'/webhook/site';
+(function(){const c=document.getElementById('bg'),x=c.getContext('2d');let w,h,P=[];const R=matchMedia('(prefers-reduced-motion: reduce)').matches,d=devicePixelRatio||1;
+function rs(){w=c.width=innerWidth*d;h=c.height=innerHeight*d;c.style.width=innerWidth+'px';c.style.height=innerHeight+'px';const n=Math.min(100,Math.floor(innerWidth*innerHeight/13000));P=Array.from({length:n},()=>({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.35*d,vy:(Math.random()-.5)*.35*d,r:(Math.random()*1.6+.6)*d}))}
+function f(){x.clearRect(0,0,w,h);const L=140*d;for(let i=0;i<P.length;i++){const p=P[i];p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;for(let j=i+1;j<P.length;j++){const q=P[j],dx=p.x-q.x,dy=p.y-q.y,e=Math.sqrt(dx*dx+dy*dy);if(e<L){x.strokeStyle='rgba(94,234,212,'+(0.16*(1-e/L))+')';x.lineWidth=d*.7;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(q.x,q.y);x.stroke()}}x.fillStyle=i%5?'rgba(94,234,212,.75)':'rgba(167,139,250,.85)';x.shadowColor='#5eead4';x.shadowBlur=8*d;x.beginPath();x.arc(p.x,p.y,p.r,0,6.3);x.fill();x.shadowBlur=0}if(!R)requestAnimationFrame(f)}addEventListener('resize',rs);rs();f()})();
+
+(function(){const L=[
+['> sync collector_app --area=Ipil','✓ GPS verified 11.0042, 124.6075','✓ payment ₱1,000 · OR-000124 issued','→ SMS receipt sent to borrower','✓ ledger updated · balance ₱7,000'],
+['$ remit.match --date=today','collected  ₱18,450.00','remitted   ₱18,450.00','status     <k>BALANCED ✓</k>','next: auto-report 17:00'],
+['> attendance.check --team=field','08:01 time-in  · in area ✓','08:24 time-in  · <k>LATE 24m</k>','12:00 lunch    · logged','13:05 break end · in area ✓'],
+['$ evaluate.borrowers --renewal','L-2611 paid 12/12 · <h>BLUE eligible+</h>','L-2602 delays 2 · <k>YELLOW same</k>','L-2588 delays 3 · RED flag','→ queue for CI approval'],
+['> report.build --format=xlsx','rows: 1,284 · areas: 6','targets vs collected: 92.4%','✓ emailed to admin@company','✓ backup → encrypted storage'],
+['$ aira.receptionist --listen','lang detected: Bisaya','problem: short remittance','solution: remit.match + GPS OR','→ offer: book a meeting'],
+['> app.intake --agent=DEMO01','✓ application #A-3301 received','✓ photo of form attached','→ assigned to supervisor','✓ dashboard refreshed'],
+['$ privacy.retention --days=30','cut-off: 2026-12-31','client backup window: open','✓ notices queued (10-day grace)','✓ deletion log signed']
+];
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const fmt=t=>t.replace(/<k>(.*?)<\/k>/g,'<span class="k">$1</span>').replace(/<h>(.*?)<\/h>/g,'<span class="h">$1</span>');
+document.querySelectorAll('.term').forEach((el,ti)=>{let blk=ti%L.length,li=0,ci=0,done=[];
+function tick(){const lines=L[blk];if(li>=lines.length){setTimeout(()=>{blk=(blk+3)%L.length;li=0;ci=0;done.push('');tick()},900+Math.random()*900);return}
+const raw=lines[li].replace(/<\/?[kh]>/g,'');ci+=1+Math.floor(Math.random()*3);
+if(ci>=raw.length){done.push(fmt(lines[li]));li++;ci=0;if(done.length>9)done=done.slice(-9);el.innerHTML=done.join('<br>')+'<br><span class="c"></span>';setTimeout(tick,120+Math.random()*260);return}
+el.innerHTML=done.concat([raw.slice(0,ci).replace(/</g,'&lt;')+'<span class="c"></span>']).join('<br>');setTimeout(tick,14+Math.random()*26)}
+setTimeout(tick,ti*350)})})();
+let slot=null;
+async function openBook(){bm.style.display='flex';bf.style.display='block';bdone.style.display='none';berr.textContent='';slot=null;slots.innerHTML='<span class="muted">Loading…</span>';
+try{const r=await fetch(API+'/slots');const j=await r.json();const L=j.slots||[];slots.innerHTML=L.length?L.map(s=>'<button type="button" class="slot" data-id="'+s.id+'">'+s.label+'</button>').join(''):'<span class="muted">No open times right now. Leave your details and we will call you.</span>';
+slots.querySelectorAll('.slot').forEach(b=>b.onclick=()=>{slots.querySelectorAll('.slot').forEach(x=>x.classList.remove('on'));b.classList.add('on');slot=Number(b.dataset.id)})}catch(e){slots.innerHTML='<span class="muted">Could not load times. Please try again.</span>'}}
+function closeBook(){bm.style.display='none'}
+bf.onsubmit=async e=>{e.preventDefault();berr.textContent='';const b=Object.fromEntries(new FormData(bf));b.slot_id=slot;b.interest='';
+const btn=bf.querySelector('button');btn.disabled=true;try{const r=await fetch(API+'/book',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json();if(!j.ok)throw new Error(j.error||'Failed');
+bf.style.display='none';bdone.style.display='block';bmsg.textContent=j.message}catch(x){berr.textContent=x.message}btn.disabled=false};
+let hist=[],sid='';try{sid=sessionStorage.getItem('sv_sid')||'';hist=JSON.parse(sessionStorage.getItem('sv_hist')||'[]')}catch(e){}
+if(!sid){sid=Math.random().toString(36).slice(2)+Date.now().toString(36);try{sessionStorage.setItem('sv_sid',sid)}catch(e){}}
+function add(role,text){const d=document.createElement('div');d.className='m '+(role==='user'?'u':'a');d.textContent=text;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight}
+function save(){try{sessionStorage.setItem('sv_hist',JSON.stringify(hist.slice(-20)))}catch(e){}}
+function openChat(){chat.style.display='flex';chatBtn.style.display='none';if(!msgs.children.length){if(hist.length)hist.forEach(m=>add(m.role,m.content));else add('assistant','Magandang araw po! I am Aira, SVProTeam\'s automation consultant. Tell me the biggest problem you face with your field team, in English, Tagalog, Bisaya or Waray, and I will show you how we solve it.')}ct.focus()}
+function closeChat(){chat.style.display='none';chatBtn.style.display='flex'}
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{if(c.textContent==='Book a meeting'){openBook();return}ct.value=c.textContent;cf.requestSubmit()});
+cf.onsubmit=async e=>{e.preventDefault();const t=ct.value.trim();if(!t)return;ct.value='';add('user',t);hist.push({role:'user',content:t});save();chips.style.display='none';typing.style.display='block';
+try{const r=await fetch(API+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:sid,messages:hist.slice(-12)})});const j=await r.json();const a=j.reply||'Sorry po, I could not answer just now. Please try again or book a meeting.';add('assistant',a);hist.push({role:'assistant',content:a});save()}
+catch(x){add('assistant','Sorry po, the connection dropped. Please try again.')}typing.style.display='none'};
+</script></body></html>

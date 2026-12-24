@@ -105,6 +105,7 @@ services:
       N8N_DOMAIN: ${N8N_DOMAIN}
     volumes:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./site:/srv/site:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on: [n8n]
