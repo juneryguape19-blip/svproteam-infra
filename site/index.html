@@ -61,8 +61,12 @@ input:focus,select:focus,textarea:focus{border-color:#5eead4;background:rgba(94,
 .term .h{color:rgba(167,139,250,.7)}.term .k{color:rgba(250,204,21,.6)}.term .c{display:inline-block;width:7px;height:13px;background:#5eead4;vertical-align:-2px;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}.scan{position:fixed;inset:0;z-index:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.015) 0 1px,transparent 1px 3px)}
 @media(max-width:900px){.term{width:220px;height:110px;font-size:10.5px;opacity:.35}.term.t3,.term.t4,.term.t5{display:none}}@media(max-width:600px){.term.t1{display:none}.term{width:calc(100vw - 32px)}}
+.tg{position:fixed;z-index:0;pointer-events:none;max-width:21vw;font:600 clamp(15px,1.45vw,24px)/1.3 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:-.01em;background:linear-gradient(90deg,#f1f5f9,#5eead4 60%,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(94,234,212,.35));opacity:0;transition:opacity .6s}
+.tg.on{opacity:.75}.tg .p{color:#5eead4;-webkit-text-fill-color:#5eead4}.tg .c{display:inline-block;width:.55em;height:1em;background:#5eead4;vertical-align:-.12em;margin-left:2px;animation:blink 1s steps(1) infinite;-webkit-text-fill-color:initial}
+.tg.s0{top:44%;left:2.5vw}.tg.s1{top:60%;right:2.5vw;text-align:right}.tg.s2{top:28%;right:2.5vw;text-align:right}
+@media(max-width:900px){.tg{max-width:80vw;font-size:14px}.tg.s1,.tg.s2{display:none}.tg.s0{top:auto;bottom:90px;left:16px}.tg.on{opacity:.6}}
 </style></head><body>
-<canvas id="bg"></canvas><div class="orb a"></div><div class="scan"></div><div class="term t0" style="top:84px;left:16px"></div><div class="term t1" style="top:84px;right:16px"></div><div class="term t2" style="bottom:24px;left:16px"></div><div class="term t3" style="top:46%;left:12px"></div><div class="term t4" style="top:58%;right:12px"></div><div class="term t5" style="bottom:110px;right:16px"></div><div class="orb b"></div>
+<canvas id="bg"></canvas><div class="orb a"></div><div class="scan"></div><div class="term t0" style="top:84px;left:16px"></div><div class="term t1" style="top:84px;right:16px"></div><div class="term t2" style="bottom:24px;left:16px"></div><div class="tg s0"></div><div class="tg s1"></div><div class="tg s2"></div><div class="term t5" style="bottom:110px;right:16px"></div><div class="orb b"></div>
 <nav><div class="wrap"><div class="brand"><span class="dot"></span>SVProTeam Automation</div><div class="links"><a class="hide" href="#solutions">Solutions</a><a class="hide" href="#products">Products</a><a class="hide" href="#privacy">Data privacy</a><button class="btn w sm" onclick="openBook()">Book a meeting</button></div></div></nav>
 <div class="wrap">
 <header class="hero"><span class="pill">Automation for field sales and lending teams</span>
@@ -132,6 +136,16 @@ const raw=lines[li].replace(/<\/?[kh]>/g,'');ci+=1+Math.floor(Math.random()*3);
 if(ci>=raw.length){done.push(fmt(lines[li]));li++;ci=0;if(done.length>9)done=done.slice(-9);el.innerHTML=done.join('<br>')+'<br><span class="c"></span>';setTimeout(tick,120+Math.random()*260);return}
 el.innerHTML=done.concat([raw.slice(0,ci).replace(/</g,'&lt;')+'<span class="c"></span>']).join('<br>');setTimeout(tick,14+Math.random()*26)}
 setTimeout(tick,ti*350)})})();
+
+(function(){const T=["Every peso, every hour, accounted for.","Protect your funds from fraud and waste.","Automate. Protect. Grow.","Less paperwork. More results.","Your team in the field, in full view.","Automate the routine. Focus on growth.","Smart systems for hardworking teams.","Automation that works as hard as you do.","Sistemang hindi nadadaya.","Wala nang manual. Wala nang palusot.","Automated na. Accounted pa."];
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+let used=new Set();const pick=()=>{let i;do{i=Math.floor(Math.random()*T.length)}while(used.has(i)&&used.size<T.length);used.add(i);return i};
+document.querySelectorAll('.tg').forEach((el,k)=>{let cur=-1;
+const show=(txt,n)=>{el.innerHTML='<span class="p">&gt; </span>'+txt.slice(0,n).replace(/</g,'&lt;')+'<span class="c"></span>'};
+function cycle(){if(cur>=0)used.delete(cur);cur=pick();const txt=T[cur];let n=0;el.classList.add('on');
+(function type(){show(txt,n);if(n<txt.length){n++;setTimeout(type,38+Math.random()*55)}else setTimeout(erase,2600+Math.random()*1500)})();
+function erase(){(function del(){show(txt,n);if(n>0){n-=2;setTimeout(del,14)}else{el.classList.remove('on');setTimeout(cycle,700+Math.random()*1200)}})()}}
+setTimeout(cycle,800+k*1700)})})();
 let slot=null;
 async function openBook(){bm.style.display='flex';bf.style.display='block';bdone.style.display='none';berr.textContent='';slot=null;slots.innerHTML='<span class="muted">Loading…</span>';
 try{const r=await fetch(API+'/slots');const j=await r.json();const L=j.slots||[];slots.innerHTML=L.length?L.map(s=>'<button type="button" class="slot" data-id="'+s.id+'">'+s.label+'</button>').join(''):'<span class="muted">No open times right now. Leave your details and we will call you.</span>';
