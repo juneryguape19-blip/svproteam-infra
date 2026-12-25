@@ -6,7 +6,7 @@ SITE_DOMAIN="${SITE_DOMAIN:-automation.svproteam.com}"
 REF="${REF:-main}"
 BASE="https://raw.githubusercontent.com/juneryguape19-blip/svproteam-infra/$REF/site/app"
 mkdir -p site/app
-for f in app.css app.js login.html admin.html c.html b.html; do
+for f in app.css app.js login.html admin.html c.html b.html approve.html; do
   curl -fsSL "$BASE/$f" -o "site/app/$f.new" && mv "site/app/$f.new" "site/app/$f"
 done
 echo "app pages saved: $(ls site/app | tr '\n' ' ')"

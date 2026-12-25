@@ -3,14 +3,12 @@
 <title>Collector app</title><link rel="stylesheet" href="app.css"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"></head>
 <body>
 <header><span class="brand">Lending Kit</span><b id="nm">Collector</b><span class="sp"></span><span id="net" class="tag grn">Online</span></header>
-<main style="max-width:640px">
+<main style="max-width:680px">
   <div id="m"></div>
   <div id="q"></div>
-  <div class="kpis"><div class="kpi"><div class="l">Collected today</div><div class="v" id="k1">—</div></div><div class="kpi"><div class="l">Receipts</div><div class="v" id="k2">—</div></div><div class="kpi"><div class="l">Behind</div><div class="v" id="k3">—</div></div></div>
-  <div class="tabs"><button class="on" data-t="list">My borrowers</button><button data-t="rec">Today's receipts</button></div>
-  <section id="t-list"><input id="s" placeholder="Search borrower or loan no." style="margin-bottom:10px"><div class="list" id="list"></div></section>
-  <section id="t-rec" hidden><div class="card"><table><tbody id="rec"></tbody></table></div></section>
-  <p class="mut sm center">Your location is saved only when you record a payment, so the office can confirm where it was collected.</p>
+  <div class="kpis"><div class="kpi"><div class="l">Target today</div><div class="v" id="k1">—</div></div><div class="kpi"><div class="l">Collected</div><div class="v" id="k2">—</div></div><div class="kpi"><div class="l">Unsettled</div><div class="v" id="k3">—</div></div></div>
+  <div id="view"></div>
+  <p class="mut sm center">Your location is saved only when you record a payment or a visit, so the office can confirm where it happened.</p>
 </main>
 <div class="modal" id="mod"><div class="card" id="modc"></div></div>
 <script src="app.js"></script>
@@ -19,59 +17,75 @@ const $ = id => document.getElementById(id), M = $('m');
 const qk = new URLSearchParams(location.search).get('k');
 if (qk) { LK.store.set('lk_k', qk); history.replaceState(null, '', 'c.html'); }
 const K = qk || LK.store.get('lk_k');
+const REASONS = ['Not at home', 'Promised to pay', 'No money today', 'Paid partial elsewhere', 'Refused to pay', 'Sick or emergency', 'Moved or cannot be found', 'Other'];
 let D = null;
+const ref = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random());
+const today = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
 function queue() { try { return JSON.parse(LK.store.get('lk_q') || '[]'); } catch (e) { return []; } }
 function setQueue(q) { LK.store.set('lk_q', JSON.stringify(q)); drawQueue(); }
-function drawQueue() { const q = queue(); $('q').innerHTML = q.length ? '<div class="msg err">' + q.length + ' payment(s) saved on this phone, waiting for signal. They will send automatically. Do not clear this browser.</div>' : ''; }
+function drawQueue() { const q = queue(); $('q').innerHTML = q.length ? '<div class="msg err">' + q.length + ' record(s) saved on this phone, waiting for signal. They send automatically. Do not clear this browser.</div>' : ''; }
 function net(on) { $('net').textContent = on ? 'Online' : 'Offline'; $('net').className = 'tag ' + (on ? 'grn' : 'red'); }
 addEventListener('online', () => { net(true); flush(); }); addEventListener('offline', () => net(false));
-document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
-  $('t-list').hidden = b.dataset.t !== 'list'; $('t-rec').hidden = b.dataset.t !== 'rec'; });
 function modal(h) { $('modc').innerHTML = h; $('mod').classList.add('on'); } function closeModal() { $('mod').classList.remove('on'); }
 
 async function load() {
   if (!K) { document.querySelector('main').innerHTML = '<div class="card">Open this app using the private link from your office.</div>'; return; }
   try { const r = await LK.call('c_home', { k: K });
     if (r.error === 'auth') { LK.store.del('lk_k'); document.querySelector('main').innerHTML = '<div class="card"><h3>This link no longer works</h3><p class="mut">Please ask your office for a new link.</p></div>'; return; }
-    D = r; LK.store.set('lk_cache', JSON.stringify(r)); net(true);
+    D = r; LK.store.set('lk_cache', JSON.stringify(r)); net(true); LK.msg(M, '');
   } catch (e) { net(false); try { D = JSON.parse(LK.store.get('lk_cache')); } catch (x) {} if (!D) return LK.msg(M, 'No internet. Connect once to load your borrowers.'); LK.msg(M, 'Offline: showing your last saved list.'); }
   $('nm').textContent = D.me.name + (D.me.area ? ' · ' + D.me.area : '');
-  $('k1').textContent = LK.peso(D.totals.collected); $('k2').textContent = D.totals.payments; $('k3').textContent = D.totals.in_arrears;
-  draw(); $('rec').innerHTML = D.receipts.map(r => '<tr><td>' + r.time + '</td><td>' + LK.esc(r.receipt) + '</td><td>' + LK.esc(r.borrower) + '</td><td class="r">' + LK.peso(r.amount) + (r.gps === 'no_signal' ? ' <span class="tag vio">no signal</span>' : '') + '</td></tr>').join('') || '<tr><td class="mut">No receipts yet today.</td></tr>';
+  const t = D.totals; $('k1').textContent = t.target_paid + ' / ' + t.target; $('k2').textContent = LK.peso(t.collected); $('k3').textContent = t.unsettled;
+  LK.renderColl($('view'), D, { receipts: true, onPick: open });
   drawQueue();
 }
-function draw() { const s = $('s').value.toLowerCase();
-  $('list').innerHTML = D.loans.filter(l => !s || (l.borrower + ' ' + l.loan_no).toLowerCase().includes(s)).map(l => '<div class="it" onclick="pay(' + l.id + ')"><div><b>' + LK.esc(l.borrower) + '</b><div class="mut sm">' + LK.esc(l.loan_no) + ' · ' + LK.freq(l.frequency) + ' ' + LK.peso(l.installment) +
-    '</div></div><div class="r">' + LK.arrearsTag(l.arrears, l.installment) + '<div class="mut sm">Balance ' + LK.peso(l.balance) + '</div></div></div>').join('') || '<p class="mut">No borrowers found.</p>'; }
-$('s').oninput = () => D && draw();
 
 function gps() { return new Promise(res => { if (!navigator.geolocation) return res(null);
   navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }), () => res(null), { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 }); }); }
-window.pay = id => { const l = D.loans.find(x => x.id === id); const sug = Math.min(l.balance, l.arrears > 0 ? l.arrears : l.installment);
-  modal('<h3 style="margin:0">' + LK.esc(l.borrower) + '</h3><p class="mut sm">' + LK.esc(l.loan_no) + ' · Balance ' + LK.peso(l.balance) + (l.arrears > 0 ? ' · Behind ' + LK.peso(l.arrears) : '') + '</p>' +
-    '<label>Amount received</label><input id="pa" type="number" inputmode="decimal" step="0.01" value="' + sug + '"><label>Note (optional)</label><input id="pn">' +
-    '<div class="row" style="margin-top:12px"><button id="ps">Save payment</button><button class="ghost" onclick="closeModal()">Cancel</button></div><div id="pm"></div>');
-  $('ps').onclick = async () => { const amt = Number($('pa').value); if (!(amt > 0) || amt > l.balance) return LK.msg($('pm'), 'Enter an amount more than zero and not more than the balance.');
-    $('ps').disabled = true; LK.msg($('pm'), 'Getting your location…', true);
-    const g = await gps();
-    const p = { k: K, loan_id: id, amount: amt, note: $('pn').value, client_ref: (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random()), paid_at: new Date().toISOString(), borrower: l.borrower };
-    if (g) Object.assign(p, g, { gps: 'ok' }); else p.gps = 'no_signal';
-    if (!g && !confirm('No GPS location. Save this payment as "no signal"? The office will see it marked.')) { $('ps').disabled = false; return LK.msg($('pm'), ''); }
-    send(p); }; };
+
+function open(l) {
+  const sug = l.due_now > 0 ? l.due_now : Math.min(l.balance, l.installment);
+  modal('<h3 style="margin:0">' + LK.esc(l.borrower) + '</h3><p class="mut sm" style="margin:2px 0 8px">' + LK.esc(LK.place(l)) + ' · ' + LK.esc(l.loan_no) + '<br>' + LK.freq(l.frequency) + ' ' + LK.peso(l.installment) + ' · Balance ' + LK.peso(l.balance) +
+    (l.unsettled > 0 ? '<br><b class="neg">Unsettled ' + LK.peso(l.unsettled) + ' (' + l.missed + ' missed)</b>' : '') + (l.penalty > 0 ? ' · Penalty ' + LK.peso(l.penalty) : '') + (l.last_paid ? '<br>Last paid ' + l.last_paid : '') + '</p>' +
+    '<div class="seg"><button id="tp">Payment</button><button class="ghost" id="tr">No payment · reason</button></div><div id="pane"></div>');
+  const pay = () => { $('tp').className = ''; $('tr').className = 'ghost';
+    $('pane').innerHTML = '<label>Amount received</label><input id="pa" type="number" inputmode="decimal" step="0.01" value="' + sug + '">' + (l.unsettled > 0 ? '<p class="mut sm">Payment covers the oldest missed payment first.</p>' : '') +
+      '<label>Note (optional)</label><input id="pn"><div class="row" style="margin-top:12px"><button id="ps">Save payment</button><button class="ghost" onclick="closeModal()">Cancel</button></div><div id="pm"></div>';
+    $('ps').onclick = async () => { const amt = Number($('pa').value); if (!(amt > 0) || amt > l.balance) return LK.msg($('pm'), 'Enter an amount more than zero and not more than the balance.');
+      $('ps').disabled = true; LK.msg($('pm'), 'Getting your location…', true); const g = await gps();
+      if (!g && !confirm('No GPS location. Save this payment as "no signal"? The office will see it marked.')) { $('ps').disabled = false; return LK.msg($('pm'), ''); }
+      send({ type: 'pay', k: K, loan_id: l.id, amount: amt, note: $('pn').value, client_ref: ref(), paid_at: new Date().toISOString(), borrower: l.borrower, ...(g ? Object.assign(g, { gps: 'ok' }) : { gps: 'no_signal' }) }); }; };
+  const reason = () => { $('tr').className = ''; $('tp').className = 'ghost';
+    $('pane').innerHTML = (l.visit ? '<p class="mut sm">Already recorded today: <b>' + LK.esc(l.visit.reason) + '</b> at ' + l.visit.time + '. A new entry is added to the history.</p>' : '') +
+      '<label>Reason for no payment</label><select id="rr">' + REASONS.map(r => '<option>' + r + '</option>').join('') + '</select>' +
+      '<div id="pdw" hidden><label>Promised to pay on</label><input id="pd" type="date" min="' + today() + '"></div><label>Details</label><textarea id="rn" rows="3" placeholder="What did the borrower say?"></textarea>' +
+      '<div class="row" style="margin-top:12px"><button id="rs">Save reason</button><button class="ghost" onclick="closeModal()">Cancel</button></div><div id="rm"></div>';
+    $('rr').onchange = () => $('pdw').hidden = $('rr').value !== 'Promised to pay';
+    $('rs').onclick = async () => { const rs = $('rr').value;
+      if (rs === 'Promised to pay' && !$('pd').value) return LK.msg($('rm'), 'Pick the date they promised to pay.');
+      if (rs === 'Other' && !$('rn').value.trim()) return LK.msg($('rm'), 'Write the reason.');
+      $('rs').disabled = true; const g = await gps();
+      send({ type: 'visit', k: K, loan_id: l.id, reason: rs, promised: $('pd').value, note: $('rn').value, client_ref: ref(), at: new Date().toISOString(), borrower: l.borrower, ...(g ? Object.assign(g, { gps: 'ok' }) : { gps: 'no_signal' }) }); }; };
+  $('tp').onclick = pay; $('tr').onclick = reason; pay();
+}
+
+function body(p) { const b = Object.assign({}, p); delete b.type; delete b.borrower; b.offline_min = Math.max(0, Math.round((Date.now() - new Date(p.paid_at || p.at)) / 6e4)); return b; }
+async function post(p) { return LK.call(p.type === 'visit' ? 'c_visit' : 'c_pay', body(p)); }
 async function send(p) {
-  try { const body = Object.assign({}, p); body.offline_min = Math.max(0, Math.round((Date.now() - new Date(p.paid_at)) / 6e4)); if (body.offline_min > 0 && p.gps === 'ok') body.gps = 'ok';
-    const r = await LK.call('c_pay', body);
-    if (r.error) { closeModal(); LK.msg(M, r.error); return false; }
-    receipt(Object.assign({ borrower: p.borrower }, r)); load(); return true;
-  } catch (e) { const q = queue(); if (!q.find(x => x.client_ref === p.client_ref)) { p.gps = p.gps || 'no_signal'; q.push(p); setQueue(q); }
-    closeModal(); LK.msg(M, 'No signal. Payment of ' + LK.peso(p.amount) + ' for ' + p.borrower + ' is saved on this phone and will send when you are back online.', true); return false; }
+  try { const r = await post(p);
+    if (r.error) { closeModal(); LK.msg(M, r.error); return; }
+    if (p.type === 'visit') { closeModal(); LK.msg(M, 'Reason saved for ' + p.borrower + '. The account stays in Unsettled until paid.', true); }
+    else receipt(Object.assign({ borrower: p.borrower }, r));
+    load();
+  } catch (e) { const q = queue(); if (!q.find(x => x.client_ref === p.client_ref)) { q.push(p); setQueue(q); }
+    closeModal(); LK.msg(M, 'No signal. ' + (p.type === 'visit' ? 'Reason' : 'Payment of ' + LK.peso(p.amount)) + ' for ' + p.borrower + ' is saved on this phone and will send when you are back online.', true); }
 }
 async function flush() { const q = queue(); if (!q.length) return; const left = [];
-  for (const p of q) { try { const body = Object.assign({}, p, { offline_min: Math.max(0, Math.round((Date.now() - new Date(p.paid_at)) / 6e4)) }); if (body.offline_min > 0) body.gps = p.lat ? 'ok' : 'no_signal';
-      const r = await LK.call('c_pay', body); if (r.error && r.error !== 'auth') LK.msg(M, 'A saved payment for ' + p.borrower + ' was not accepted: ' + r.error); } catch (e) { left.push(p); } }
+  for (const p of q) { try { const r = await post(p); if (r.error && r.error !== 'auth') LK.msg(M, 'A saved record for ' + p.borrower + ' was not accepted: ' + r.error); } catch (e) { left.push(p); } }
   setQueue(left); load(); }
 function receipt(r) { modal('<div class="center"><div class="brand">' + LK.esc(D.me.company) + '</div><h3 style="margin:6px 0">Official receipt</h3><div class="big">' + LK.peso(r.amount) + '</div><p>' + LK.esc(r.receipt) + (r.duplicate ? ' (already saved)' : '') + '</p><p class="mut sm">' +
-  LK.esc(r.borrower || '') + '<br>' + new Date().toLocaleString('en-PH') + '<br>Collected by ' + LK.esc(D.me.name) + (r.balance != null ? '<br>Remaining balance ' + LK.peso(r.balance) : '') + '</p></div>' +
+  LK.esc(r.borrower || '') + '<br>' + new Date().toLocaleString('en-PH') + '<br>Collected by ' + LK.esc(D.me.name) + (r.balance != null ? '<br>Remaining balance ' + LK.peso(r.balance) : '') +
+  (r.unsettled > 0 ? '<br>Still unsettled ' + LK.peso(r.unsettled) : '') + '</p></div>' +
   '<div class="row" style="justify-content:center"><button onclick="window.print()">Print / Save</button><button class="ghost" onclick="closeModal()">Done</button></div>'); }
 setInterval(() => navigator.onLine && flush(), 60000);
 load().then(flush);

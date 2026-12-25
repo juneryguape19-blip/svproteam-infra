@@ -6,7 +6,7 @@
 <header><span class="brand">SVProTeam</span><b id="co">Lending Kit</b><span class="sp"></span><span class="mut sm" id="who"></span><button class="ghost" id="out">Log out</button></header>
 <main>
   <div class="tabs" id="tabs">
-    <button data-t="today" class="on">Today</button><button data-t="loans">Loans</button><button data-t="staff">Staff</button>
+    <button data-t="today" class="on">Today</button><button data-t="uns">Unsettled</button><button data-t="loans">Loans</button><button data-t="staff">Staff</button>
     <button data-t="import">Import</button><button data-t="reports">Reports</button><button data-t="audit">Audit log</button>
   </div>
   <div id="m"></div>
@@ -14,33 +14,50 @@
   <section id="t-today">
     <div class="kpis" id="kpis"></div>
     <div class="card"><div class="row"><h3 class="grow" style="margin:0">Collectors today</h3><button class="ghost" id="refresh">Refresh</button></div>
-      <div class="tw"><table><thead><tr><th>Collector</th><th>Area</th><th class="r">Payments</th><th class="r">Collected</th><th class="r">Remitted</th><th class="r">Not yet remitted</th><th></th></tr></thead><tbody id="cols"></tbody></table></div></div>
+      <p class="mut sm" style="margin:4px 0 0">Target = accounts to collect today (scheduled today plus unsettled). Paid = target accounts that paid today.</p>
+      <div class="tw"><table><thead><tr><th>Collector</th><th class="r">Target</th><th class="r">Paid</th><th class="r">Not yet paid</th><th class="r">Unsettled</th><th class="r">Collected</th><th class="r">Not remitted</th><th></th></tr></thead><tbody id="cols"></tbody></table></div></div>
     <div class="card"><h3 style="margin:0 0 8px">Payments today</h3>
       <div class="tw"><table><thead><tr><th>Time</th><th>Receipt</th><th>Borrower</th><th>Collector</th><th class="r">Amount</th><th>Location</th></tr></thead><tbody id="pays"></tbody></table></div></div>
   </section>
 
+  <section id="t-uns" hidden>
+    <div class="card"><div class="row"><div class="grow"><h3 style="margin:0">Unsettled payments</h3><p class="mut sm" style="margin:2px 0 0">Accounts with a missed payment. A name leaves this list only when all missed payments are paid.</p></div>
+      <select id="uc" style="max-width:220px"><option value="">All collectors</option></select><input id="uq" placeholder="Search" style="max-width:200px"><button class="ghost" id="ux">Excel</button></div></div>
+    <div id="ulist"></div>
+  </section>
+
   <section id="t-loans" hidden>
-    <div class="card"><div class="row"><input class="grow" id="lq" placeholder="Search borrower, loan no., area or collector" style="max-width:420px"><button id="newloan">New loan</button></div></div>
-    <div class="card"><div class="tw"><table><thead><tr><th>Loan</th><th>Borrower</th><th>Area</th><th>Collector</th><th>Terms</th><th class="r">Paid</th><th class="r">Balance</th><th>Status</th><th></th></tr></thead><tbody id="loans"></tbody></table></div></div>
+    <div class="card"><div class="row"><input class="grow" id="lq" placeholder="Search borrower, loan no., barangay, purok or collector" style="max-width:420px">
+      <select id="lf" style="max-width:170px"><option value="">All schedules</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="semi_monthly">15th/30th</option><option value="monthly">Monthly</option></select>
+      <button id="newloan">New loan</button></div></div>
+    <div class="card"><div class="tw"><table><thead><tr><th>#</th><th>Borrower</th><th>Barangay / Purok</th><th>Collector</th><th>Terms</th><th class="r">Paid</th><th class="r">Balance</th><th>Status</th><th></th></tr></thead><tbody id="loans"></tbody></table></div></div>
   </section>
 
   <section id="t-staff" hidden>
-    <div class="card"><h3 style="margin:0 0 6px">Add a person</h3>
+    <div class="card"><h3 style="margin:0 0 6px">Add a field person</h3>
       <form id="uf"><div class="grid">
         <div><label>Full name</label><input name="name" required></div>
-        <div><label>Role</label><select name="role"><option value="collector">Collector</option><option value="ci">Credit investigator</option><option value="supervisor">Supervisor (office)</option><option value="admin">Admin (office)</option></select></div>
+        <div><label>Role</label><select name="role"><option value="collector">Collector</option><option value="ci">Credit investigator</option></select></div>
         <div><label>Mobile</label><input name="mobile" inputmode="tel"></div>
-        <div><label>Email (office staff log in with this)</label><input name="email" type="email"></div>
         <div><label>Title</label><input name="title" placeholder="e.g. Field Collector"></div>
         <div><label>Area</label><select name="area_id" class="areasel"></select></div>
       </div><div style="margin-top:12px"><button>Add person</button></div></form></div>
+    <div class="card"><h3 style="margin:0 0 6px">Request office dashboard access</h3>
+      <p class="mut sm" style="margin:0 0 6px">The dashboard can be shared only through a request. SVProTeam checks each request and, once approved, emails the person how to log in.</p>
+      <form id="af"><div class="grid">
+        <div><label>Full name</label><input name="name" required></div><div><label>Email</label><input name="email" type="email" required></div>
+        <div><label>Role</label><select name="role"><option value="supervisor">Supervisor</option><option value="admin">Admin</option></select></div>
+        <div><label>How was this asked?</label><select name="channel"><option>Email</option><option>Text</option><option>Call</option><option>In person</option></select></div>
+        <div style="grid-column:1/-1"><label>Note (optional)</label><input name="note" placeholder="e.g. new branch supervisor starting Jan 5"></div>
+      </div><div style="margin-top:12px"><button>Send request</button></div></form>
+      <div id="reqs" style="margin-top:10px"></div></div>
     <div class="card"><div class="row"><h3 class="grow" style="margin:0">Areas</h3><input id="newarea" placeholder="New area name" style="max-width:240px"><button class="ghost" id="addarea">Add area</button></div><div id="areas" class="mut sm" style="margin-top:8px"></div></div>
     <div class="card"><h3 style="margin:0 0 6px">People</h3><div class="tw"><table><thead><tr><th>Name</th><th>Role</th><th>Area</th><th>Contact</th><th class="r">Active loans</th><th>Status</th><th></th></tr></thead><tbody id="users"></tbody></table></div></div>
   </section>
 
   <section id="t-import" hidden>
     <div class="card"><h3 style="margin:0 0 6px">Import borrowers from Excel</h3>
-      <p class="mut sm">1. Download the template. 2. Fill one row per active loan. The collector name must match a collector in Staff. "paid" is what the borrower already paid before using the Lending Kit. 3. Upload the file and check the preview before importing.</p>
+      <p class="mut sm">1. Download the template. 2. Fill one row per active loan. Collector name must match a collector in Staff. Frequency: daily, weekly, 15/30 or monthly. "paid" is what the borrower already paid before using the Lending Kit. 3. Upload the file and check the preview before importing.</p>
       <div class="row"><button class="ghost" id="tpl">Download template</button><input type="file" id="xf" accept=".xlsx,.xls,.csv" style="max-width:320px"></div>
       <div id="prev" style="margin-top:12px"></div></div>
   </section>
@@ -48,12 +65,12 @@
   <section id="t-reports" hidden>
     <div class="card"><h3 style="margin:0 0 6px">Payments report (Excel)</h3>
       <div class="row"><div><label>From</label><input type="date" id="rf"></div><div><label>To</label><input type="date" id="rt"></div><div style="padding-top:22px"><button id="rx">Download Excel</button></div></div>
-      <p class="mut sm">Includes date, time, receipt, loan, borrower, area, collector, amount, GPS status, minutes offline and location of each payment.</p></div>
+      <p class="mut sm">Date, time, receipt, loan, borrower, barangay, purok, collector, amount, GPS status, minutes offline and location of each payment.</p></div>
     <div class="card"><h3 style="margin:0 0 6px">Loan list (Excel)</h3><button class="ghost" id="lx">Download loan list</button></div>
   </section>
 
   <section id="t-audit" hidden>
-    <div class="card"><h3 style="margin:0 0 6px">Audit log</h3><p class="mut sm">Every login, new person, removal, loan, import and remittance is recorded here. It cannot be edited.</p>
+    <div class="card"><h3 style="margin:0 0 6px">Audit log</h3><p class="mut sm">Every login, new person, removal, access request, loan, import, remittance and collector view is recorded here. It cannot be edited.</p>
       <div class="tw"><table><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Details</th></tr></thead><tbody id="aud"></tbody></table></div></div>
   </section>
 </main>
@@ -64,14 +81,14 @@
 <script>
 const T = LK.store.get('lk_t'); if (!T) location.replace('login.html');
 const $ = id => document.getElementById(id), M = $('m');
-let D = { users: [], areas: [], loans: [], home: null };
+let D = { users: [], areas: [], loans: [], home: null, uns: [] };
 const today = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
 async function api(a, d) {
   const r = await LK.call(a, Object.assign({ t: T }, d || {}));
   if (r.error === 'auth') { LK.store.del('lk_t'); location.replace('login.html'); throw new Error('auth'); }
   return r;
 }
-function modal(html) { $('modc').innerHTML = html; $('mod').classList.add('on'); }
+function modal(html, wide) { $('modc').className = 'card' + (wide ? ' wide' : ''); $('modc').innerHTML = html; $('mod').classList.add('on'); }
 function closeModal() { $('mod').classList.remove('on'); }
 $('mod').addEventListener('click', e => { if (e.target.id === 'mod') closeModal(); });
 $('out').onclick = async () => { try { await api('logout'); } catch (e) {} LK.store.del('lk_t'); location.replace('login.html'); };
@@ -80,26 +97,31 @@ function show(t) {
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   document.querySelectorAll('main section').forEach(s => s.hidden = s.id !== 't-' + t);
   LK.msg(M, '');
-  ({ today: loadHome, loans: loadLoans, staff: loadUsers, audit: loadAudit, import: loadUsers, reports: () => {} })[t]();
+  ({ today: loadHome, uns: loadUns, loans: loadLoans, staff: loadUsers, audit: loadAudit, import: loadUsers, reports: () => {} })[t]().catch(e => { if (e.message !== 'auth') LK.msg(M, 'Could not load. Check your internet.'); });
 }
 function copy(text, label) { navigator.clipboard.writeText(text).then(() => LK.msg(M, label + ' copied.', true), () => prompt('Copy this link:', text)); }
+const pct = (a, b) => b ? Math.round(a * 100 / b) : 0;
 
 // ---------- Today
 async function loadHome() {
   const r = await api('a_home'); D.home = r;
   $('co').textContent = r.company.name; $('who').textContent = r.me.name + ' · ' + r.me.role;
-  const t = r.totals, gap = t.collected - t.remitted;
-  $('kpis').innerHTML = [['Collected today', LK.peso(t.collected)], ['Payments', t.payments], ['Remitted', LK.peso(t.remitted)], ['Not yet remitted', LK.peso(gap)],
-    ['Outstanding balance', LK.peso(t.outstanding)], ['Loans behind', t.in_arrears], ['No-signal payments', t.no_signal], ['People / limit', r.company.heads + ' / ' + r.company.head_limit]]
+  const t = r.totals, gap = t.collected - t.remitted, miss = t.target - t.target_paid;
+  $('kpis').innerHTML = [['Target accounts today', t.target], ['Paid', t.target_paid + ' <span class="sm pos">' + pct(t.target_paid, t.target) + '%</span>'], ['Not yet paid', '<span class="neg">-' + miss + '</span> <span class="sm neg">' + pct(miss, t.target) + '%</span>'],
+    ['Unsettled', '<span class="neg">' + t.unsettled + '</span> <span class="sm mut">' + LK.peso(t.unsettled_amount) + '</span>'], ['Collected today', LK.peso(t.collected)], ['Not yet remitted', LK.peso(gap)],
+    ['Outstanding balance', LK.peso(t.outstanding)], ['People / limit', r.company.heads + ' / ' + r.company.head_limit]]
     .map(k => '<div class="kpi"><div class="l">' + k[0] + '</div><div class="v">' + k[1] + '</div></div>').join('');
-  $('cols').innerHTML = r.collectors.map(c => { const g = c.collected - c.remitted;
-    return '<tr><td>' + LK.esc(c.name) + '</td><td>' + LK.esc(c.area || '') + '</td><td class="r">' + c.payments + '</td><td class="r">' + LK.peso(c.collected) + '</td><td class="r">' + LK.peso(c.remitted) +
-      '</td><td class="r">' + (g > 0 ? '<span class="tag yel">' + LK.peso(g) + '</span>' : '<span class="tag grn">' + LK.peso(0) + '</span>') + '</td><td><button class="ghost" onclick="remit(' + c.id + ')">Record remit</button></td></tr>'; }).join('') || '<tr><td colspan="7" class="mut">No collectors yet.</td></tr>';
-  $('pays').innerHTML = r.payments.map(p => '<tr><td>' + p.time + '</td><td>' + LK.esc(p.receipt) + '</td><td>' + LK.esc(p.borrower) + '<div class="mut sm">' + LK.esc(p.loan_no) + '</div></td><td>' + LK.esc(p.collector) +
+  $('cols').innerHTML = r.collectors.map(c => { const g = c.collected - c.remitted, m = c.target - c.target_paid;
+    return '<tr><td><b>' + LK.esc(c.name) + '</b><div class="mut sm">' + LK.esc(c.area || '') + ' · ' + c.accounts + ' accounts</div></td><td class="r">' + c.target + '</td><td class="r pos">' + c.target_paid +
+      '</td><td class="r">' + (m > 0 ? '<span class="neg">-' + m + ' (' + pct(m, c.target) + '%)</span>' : '<span class="pos">0</span>') + '</td><td class="r">' + (c.unsettled ? '<span class="tag red">' + c.unsettled + ' · ' + LK.peso(c.unsettled_amount) + '</span>' +
+      '<div class="mut sm">' + c.unsettled_reasons + ' with reason</div>' : '<span class="tag grn">0</span>') + '</td><td class="r">' + LK.peso(c.collected) + '<div class="mut sm">' + c.payments + ' payments</div></td><td class="r">' +
+      (g > 0 ? '<span class="tag yel">' + LK.peso(g) + '</span>' : '<span class="tag grn">' + LK.peso(0) + '</span>') + '</td><td class="row" style="justify-content:flex-end"><button class="ghost" onclick="viewColl(' + c.id + ')">View</button>' +
+      '<button class="ghost" onclick="cLink(\'' + c.link_key + '\')">App link</button><button class="ghost" onclick="remit(' + c.id + ')">Remit</button></td></tr>'; }).join('') || '<tr><td colspan="8" class="mut">No collectors yet.</td></tr>';
+  $('pays').innerHTML = r.payments.map(p => '<tr><td>' + p.time + '</td><td>' + LK.esc(p.receipt) + '</td><td>' + LK.esc(p.borrower) + '<div class="mut sm">' + LK.esc(LK.place(p)) + '</div></td><td>' + LK.esc(p.collector) +
     '</td><td class="r">' + LK.peso(p.amount) + '</td><td>' + (p.gps === 'no_signal' ? '<span class="tag vio">No signal · ' + p.offline_min + ' min offline</span>' :
     (p.lat ? '<a target="_blank" rel="noopener" href="https://maps.google.com/?q=' + p.lat + ',' + p.lng + '">Map</a> <span class="mut sm">±' + Math.round(p.acc || 0) + 'm</span>' : '')) + '</td></tr>').join('') || '<tr><td colspan="6" class="mut">No payments yet today.</td></tr>';
 }
-$('refresh').onclick = loadHome;
+$('refresh').onclick = () => loadHome();
 window.remit = id => {
   const c = D.home.collectors.find(x => x.id === id), g = c.collected - c.remitted;
   modal('<h3 style="margin:0 0 8px">Remit from ' + LK.esc(c.name) + '</h3><p class="mut sm">Collected today ' + LK.peso(c.collected) + ' · already remitted ' + LK.peso(c.remitted) + '</p>' +
@@ -108,28 +130,66 @@ window.remit = id => {
   $('rs').onclick = async () => { const r = await api('a_remit', { collector_id: id, amount: $('ra').value, note: $('rn').value });
     if (r.error) LK.msg($('rm'), r.error); else { closeModal(); loadHome(); } };
 };
+window.viewColl = async id => {
+  modal('<p class="mut">Loading…</p>', true);
+  const r = await api('a_coll_view', { user_id: id }); if (r.error) return modal('<p>' + LK.esc(r.error) + '</p>');
+  const t = r.totals;
+  modal('<div class="row"><h3 class="grow" style="margin:0">' + LK.esc(r.me.name) + (r.me.area ? ' · ' + LK.esc(r.me.area) : '') + '</h3><button class="ghost" onclick="closeModal()">Close</button></div>' +
+    '<p class="mut sm">Audit view (read only). Target today ' + t.target + ', paid ' + t.target_paid + ', collected ' + LK.peso(t.collected) + ' in ' + t.payments + ' payments, unsettled ' + t.unsettled + ' (' + LK.peso(t.unsettled_amount) + ').</p><div id="cv"></div>', true);
+  LK.renderColl($('cv'), r, { receipts: true, onPick: l => {
+    const box = document.createElement('div'); box.className = 'card'; box.style.marginTop = '8px';
+    box.innerHTML = '<b>' + LK.esc(l.borrower) + '</b> · ' + LK.esc(l.loan_no) + '<div class="mut sm">' + LK.esc(LK.place(l)) + ' · ' + LK.freq(l.frequency) + ' ' + LK.peso(l.installment) + ' · since ' + l.start + '</div>' +
+      '<div class="sm" style="margin-top:6px">Total ' + LK.peso(l.total) + ' · Paid ' + LK.peso(l.paid) + ' · Balance ' + LK.peso(l.balance) + (l.last_paid ? ' · Last paid ' + l.last_paid : '') + '</div><div style="margin-top:6px">' + (LK.status(l) || '<span class="tag grn">Updated</span>') + '</div>' +
+      (l.visit && l.visit.note ? '<p class="sm">Collector note: ' + LK.esc(l.visit.note) + '</p>' : '');
+    const old = $('cv').querySelector('.card.pick'); if (old) old.remove(); box.classList.add('pick'); $('cv').prepend(box); } });
+};
+
+// ---------- Unsettled
+async function loadUns() { const r = await api('a_unsettled'); D.uns = r.loans;
+  const names = [...new Set(r.loans.map(l => l.collector || '—'))]; const sel = $('uc'), cur = sel.value;
+  sel.innerHTML = '<option value="">All collectors (' + r.loans.length + ')</option>' + names.map(n => '<option' + (n === cur ? ' selected' : '') + '>' + LK.esc(n) + '</option>').join(''); drawUns(); }
+function drawUns() {
+  const c = $('uc').value, q = $('uq').value.toLowerCase();
+  const rows = D.uns.filter(l => (!c || (l.collector || '—') === c) && (!q || [l.borrower, l.barangay, l.purok, l.loan_no].join(' ').toLowerCase().includes(q)));
+  const by = {}; rows.forEach(l => (by[l.collector || '—'] = by[l.collector || '—'] || []).push(l));
+  $('ulist').innerHTML = Object.keys(by).map(name => { const L = by[name], amt = L.reduce((a, l) => a + l.unsettled, 0), wr = L.filter(l => l.visit).length;
+    let cur = null, n = 0, h = '';
+    L.forEach(l => { const b = l.barangay || 'No barangay'; if (b !== cur) { cur = b; n = 0; h += '<tr><td colspan="6" style="padding-top:12px"><b>' + LK.esc(b === 'No barangay' ? b : 'Brgy ' + b) + '</b></td></tr>'; } n++;
+      h += '<tr><td class="mut">' + n + '.</td><td>' + LK.esc(l.borrower) + '<div class="mut sm">' + LK.esc(l.purok || '') + ' · ' + LK.esc(l.loan_no) + '</div></td><td>' + LK.freq(l.frequency) + ' ' + LK.peso(l.installment) +
+        '</td><td class="r"><b class="neg">' + LK.peso(l.unsettled) + '</b><div class="mut sm">' + l.missed + ' missed' + (l.penalty > 0 ? ' · penalty ' + LK.peso(l.penalty) : '') + '</div></td><td class="sm">' + (l.last_paid ? 'Last paid ' + l.last_paid : 'No payment yet') +
+        (l.paid_today > 0 ? '<br><span class="pos">Paid today ' + LK.peso(l.paid_today) + '</span>' : '') + '</td><td class="sm">' + (l.visit ? '<span class="tag vio">' + LK.esc(l.visit.reason) + (l.visit.promised ? ' · ' + l.visit.promised : '') + '</span>' + (l.visit.note ? '<div class="mut">' + LK.esc(l.visit.note) + '</div>' : '') : '<span class="mut">No reason yet today</span>') + '</td></tr>'; });
+    return '<details class="box"' + (c || Object.keys(by).length === 1 ? ' open' : '') + '><summary><b class="grow">' + LK.esc(name) + '</b><span class="tag red">' + L.length + (L.length === 1 ? ' account · ' : ' accounts · ') + LK.peso(amt) + '</span><span class="tag vio">' + wr + ' with reason</span></summary><div class="in tw"><table><tbody>' + h + '</tbody></table></div></details>'; }).join('') ||
+    '<div class="card mut">No unsettled accounts.</div>';
+}
+$('uc').onchange = drawUns; $('uq').oninput = drawUns;
+$('ux').onclick = () => { const rows = D.uns.map(l => ({ Collector: l.collector, Barangay: l.barangay, 'Purok/Sitio': l.purok, Borrower: l.borrower, 'Loan No': l.loan_no, Schedule: LK.freq(l.frequency), Installment: l.installment,
+  'Missed payments': l.missed, Unsettled: l.unsettled, Penalty: l.penalty, 'Last paid': l.last_paid, 'Reason today': l.visit ? l.visit.reason : '', 'Promised date': l.visit ? l.visit.promised : '', Note: l.visit ? l.visit.note : '' }));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Unsettled'); XLSX.writeFile(wb, 'Unsettled ' + today() + '.xlsx'); };
 
 // ---------- Loans
 async function loadLoans() { const r = await api('a_loans'); D.loans = r.loans; drawLoans(); if (!D.users.length) await loadUsers(true); }
 function drawLoans() {
-  const q = $('lq').value.toLowerCase();
-  const rows = D.loans.filter(l => !q || [l.borrower, l.loan_no, l.area, l.collector].join(' ').toLowerCase().includes(q)).slice(0, 500);
-  $('loans').innerHTML = rows.map(l => '<tr><td>' + LK.esc(l.loan_no) + '<div class="mut sm">since ' + l.start + '</div></td><td>' + LK.esc(l.borrower) + '<div class="mut sm">' + LK.esc(l.mobile || '') + '</div></td><td>' + LK.esc(l.area || '') +
-    '</td><td>' + LK.esc(l.collector || '') + '</td><td>' + LK.freq(l.frequency) + ' ' + LK.peso(l.installment) + '<div class="mut sm">total ' + LK.peso(l.total) + '</div></td><td class="r">' + LK.peso(l.paid) + '</td><td class="r">' + LK.peso(l.balance) +
-    '</td><td>' + LK.arrearsTag(l.arrears, l.installment) + '</td><td><button class="ghost" onclick="bLink(\'' + l.borrower_key + '\')">Borrower link</button></td></tr>').join('') || '<tr><td colspan="9" class="mut">No loans found.</td></tr>';
+  const q = $('lq').value.toLowerCase(), f = $('lf').value;
+  const rows = D.loans.filter(l => (!f || l.frequency === f) && (!q || [l.borrower, l.loan_no, l.barangay, l.purok, l.collector].join(' ').toLowerCase().includes(q))).slice(0, 600);
+  let cur = null, n = 0;
+  $('loans').innerHTML = rows.map(l => { if ((l.barangay || '') !== cur) { cur = l.barangay || ''; n = 0; } n++;
+    return '<tr><td class="mut">' + n + '</td><td>' + LK.esc(l.borrower) + '<div class="mut sm">' + LK.esc(l.loan_no) + ' · ' + LK.esc(l.mobile || '') + '</div></td><td>' + LK.esc(l.barangay || '—') + '<div class="mut sm">' + LK.esc(l.purok || '') + '</div></td><td>' + LK.esc(l.collector || '') +
+    '</td><td>' + LK.freq(l.frequency) + ' ' + LK.peso(l.installment) + '<div class="mut sm">total ' + LK.peso(l.total) + ' · since ' + l.start + '</div></td><td class="r">' + LK.peso(l.paid) + '</td><td class="r">' + LK.peso(l.balance) +
+    '</td><td>' + (LK.status(l) || '<span class="tag grn">Updated</span>') + '</td><td><button class="ghost" onclick="bLink(\'' + l.borrower_key + '\')">Borrower link</button></td></tr>'; }).join('') || '<tr><td colspan="9" class="mut">No loans found.</td></tr>';
 }
-$('lq').oninput = drawLoans;
+$('lq').oninput = drawLoans; $('lf').onchange = drawLoans;
 window.bLink = k => copy(location.origin + '/app/b.html?k=' + k, 'Borrower link (opens with the last 4 digits of their mobile)');
 $('newloan').onclick = () => {
   const cols = D.users.filter(u => u.role === 'collector' && u.active);
-  modal('<h3 style="margin:0 0 6px">New loan</h3><form id="lf"><label>Borrower full name</label><input name="name" required><label>Mobile (borrower opens their record with the last 4 digits)</label><input name="mobile" inputmode="tel">' +
-    '<label>Address</label><input name="address"><div class="grid"><div><label>Area</label><select name="area_id">' + areaOpts() + '</select></div><div><label>Collector</label><select name="collector_id">' +
+  modal('<h3 style="margin:0 0 6px">New loan</h3><form id="lfm"><label>Borrower full name</label><input name="name" required><label>Mobile (borrower opens their record with the last 4 digits)</label><input name="mobile" inputmode="tel">' +
+    '<div class="grid"><div><label>Barangay</label><input name="barangay" placeholder="e.g. Ipil"></div><div><label>Purok or Sitio</label><input name="purok" placeholder="e.g. Purok 2 or Sitio Mahayag"></div></div>' +
+    '<label>Other address details</label><input name="address"><div class="grid"><div><label>Area</label><select name="area_id">' + areaOpts() + '</select></div><div><label>Collector</label><select name="collector_id">' +
     cols.map(c => '<option value="' + c.id + '">' + LK.esc(c.name) + '</option>').join('') + '</select></div>' +
     '<div><label>Principal</label><input name="principal" type="number" step="0.01" required></div><div><label>Total payable</label><input name="total" type="number" step="0.01" required></div>' +
-    '<div><label>Frequency</label><select name="frequency"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="semi_monthly">15th/30th</option><option value="monthly">Monthly</option></select></div>' +
-    '<div><label>Installment</label><input name="installment" type="number" step="0.01" required></div><div><label>Start date</label><input name="start" type="date" value="' + today() + '" required></div></div>' +
-    '<div class="row" style="margin-top:12px"><button>Save loan</button><button type="button" class="ghost" onclick="closeModal()">Cancel</button></div><div id="lm"></div></form>');
-  $('lf').onsubmit = async e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); const r = await api('a_add_loan', d);
+    '<div><label>Payment schedule</label><select name="frequency"><option value="daily">Daily (Mon–Sat)</option><option value="weekly">Weekly</option><option value="semi_monthly">15th/30th</option><option value="monthly">Monthly</option></select></div>' +
+    '<div><label>Installment</label><input name="installment" type="number" step="0.01" required></div><div><label>Release date</label><input name="start" type="date" value="' + today() + '" required></div></div>' +
+    '<p class="mut sm">First payment is due on the next schedule day after the release date.</p><div class="row" style="margin-top:12px"><button>Save loan</button><button type="button" class="ghost" onclick="closeModal()">Cancel</button></div><div id="lm"></div></form>');
+  $('lfm').onsubmit = async e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); const r = await api('a_add_loan', d);
     if (r.error) LK.msg($('lm'), r.error); else { closeModal(); LK.msg(M, 'Loan ' + r.loan_no + ' saved.', true); loadLoans(); } };
 };
 
@@ -140,29 +200,35 @@ async function loadUsers(quiet) {
   document.querySelectorAll('.areasel').forEach(s => s.innerHTML = areaOpts());
   $('areas').textContent = D.areas.map(a => a.name).join(' · ') || 'No areas yet.';
   if (quiet) return;
+  const st = { pending: 'yel', approved: 'grn', declined: 'red', expired: '' };
+  $('reqs').innerHTML = r.requests.length ? '<table><thead><tr><th>Person</th><th>Role</th><th>Requested</th><th>Status</th></tr></thead><tbody>' + r.requests.map(q => '<tr><td>' + LK.esc(q.name) + '<div class="mut sm">' + LK.esc(q.email) + '</div></td><td>' + LK.esc(q.role) +
+    '</td><td class="sm">' + LK.esc(q.at) + '<div class="mut">by ' + LK.esc(q.by || '') + ' · ' + LK.esc(q.channel || '') + '</div></td><td><span class="tag ' + st[q.status] + '">' + (q.status === 'pending' ? 'Waiting for SVProTeam' : q.status) + '</span></td></tr>').join('') + '</tbody></table>' : '';
   const rl = { owner: 'Owner', admin: 'Admin', supervisor: 'Supervisor', collector: 'Collector', ci: 'Credit investigator' };
   $('users').innerHTML = r.users.map(u => '<tr><td>' + LK.esc(u.name) + '<div class="mut sm">' + LK.esc(u.title || '') + '</div></td><td>' + rl[u.role] + '</td><td>' + LK.esc(u.area || '') + '</td><td class="sm">' + LK.esc(u.mobile || '') + '<br>' + LK.esc(u.email || '') +
     '</td><td class="r">' + u.loans + '</td><td>' + (u.active ? '<span class="tag grn">Active</span>' : '<span class="tag red">Removed ' + LK.esc(u.revoked_at || '') + '</span>') + '</td><td class="row">' +
+    (u.active && u.role === 'collector' ? '<button class="ghost" onclick="viewColl(' + u.id + ')">View</button>' : '') +
     (u.link_key ? '<button class="ghost" onclick="cLink(\'' + u.link_key + '\')">App link</button>' : '') +
     (u.active && u.role !== 'owner' ? '<button class="danger" onclick="revoke(' + u.id + ')">Remove access</button>' : '') + '</td></tr>').join('');
 }
 window.cLink = k => copy(location.origin + '/app/c.html?k=' + k, 'Collector app link');
 window.revoke = id => {
   const u = D.users.find(x => x.id === id);
-  modal('<h3 style="margin:0 0 8px">Remove access for ' + LK.esc(u.name) + '?</h3><p class="mut sm">Their app link stops working right away and they are logged out. Their past payments and records stay in the system. ' +
+  modal('<h3 style="margin:0 0 8px">Remove access for ' + LK.esc(u.name) + '?</h3><p class="mut sm">Their app link or login stops working right away. Their past payments and records stay in the system. ' +
     (u.loans ? 'They still have ' + u.loans + ' active loans: assign these to another collector after this.' : '') + '</p><div class="row" style="margin-top:12px"><button class="danger" id="rv">Remove access</button><button class="ghost" onclick="closeModal()">Cancel</button></div><div id="vm"></div>');
   $('rv').onclick = async () => { const r = await api('a_revoke', { user_id: id }); if (r.error) LK.msg($('vm'), r.error); else { closeModal(); LK.msg(M, r.name + ' no longer has access.', true); loadUsers(); } };
 };
 $('uf').onsubmit = async e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); const r = await api('a_add_user', d);
   if (r.error) return LK.msg(M, r.error); e.target.reset(); await loadUsers();
-  if (['collector', 'ci', 'supervisor'].includes(d.role)) { const link = location.origin + '/app/c.html?k=' + r.link_key;
-    modal('<h3 style="margin:0 0 8px">' + LK.esc(d.name) + ' added</h3><p class="mut sm">Send this private app link to them only. Anyone with this link can record payments as this person, so do not post it in group chats.</p><input readonly value="' + link + '"><div class="row" style="margin-top:12px"><button onclick="cLink(\'' + r.link_key + '\');closeModal()">Copy link</button></div>'); }
-  else LK.msg(M, d.name + ' added. They log in at ' + location.origin + '/app/login.html with their email.', true); };
+  const link = location.origin + '/app/c.html?k=' + r.link_key;
+  modal('<h3 style="margin:0 0 8px">' + LK.esc(d.name) + ' added</h3><p class="mut sm">Send this private app link to them only. Anyone with this link can record payments as this person, so do not post it in group chats.</p><input readonly value="' + link + '"><div class="row" style="margin-top:12px"><button onclick="cLink(\'' + r.link_key + '\');closeModal()">Copy link</button></div>'); };
+$('af').onsubmit = async e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); const r = await api('a_access_request', d);
+  if (r.error) return LK.msg(M, r.error); e.target.reset(); LK.msg(M, 'Request sent to SVProTeam. ' + d.name + ' will get an email once it is approved.', true); loadUsers(); };
 $('addarea').onclick = async () => { const r = await api('a_add_area', { name: $('newarea').value }); if (r.error) LK.msg(M, r.error); else { $('newarea').value = ''; loadUsers(); } };
 
 // ---------- Import
-const COLS = ['name', 'mobile', 'address', 'area', 'collector', 'principal', 'total', 'frequency', 'installment', 'start', 'paid'];
-$('tpl').onclick = () => { const ws = XLSX.utils.aoa_to_sheet([COLS, ['Maria Santos', '09171234567', 'Purok 3, Ipil', 'Ipil', 'Collector 01', 5000, 6000, 'daily', 100, today(), 1200]]);
+const COLS = ['name', 'mobile', 'barangay', 'purok', 'address', 'area', 'collector', 'principal', 'total', 'frequency', 'installment', 'start', 'paid'];
+$('tpl').onclick = () => { const ws = XLSX.utils.aoa_to_sheet([COLS, ['Maria Santos', '09171234567', 'Ipil', 'Purok 3', 'near chapel', 'Ipil', 'Collector 01', 5000, 6000, 'daily', 100, today(), 1200],
+    ['Jose Reyes', '09181234567', 'Ipil', 'Sitio Mahayag', '', 'Ipil', 'Collector 01', 10000, 12000, '15/30', 2000, today(), 0]]);
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Borrowers'); XLSX.writeFile(wb, 'Lending Kit import template.xlsx'); };
 $('xf').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
@@ -182,12 +248,13 @@ $('xf').onchange = async e => {
 $('rf').value = today().slice(0, 8) + '01'; $('rt').value = today();
 $('rx').onclick = async () => { const r = await api('a_payments', { from: $('rf').value, to: $('rt').value }); if (r.error) return LK.msg(M, r.error);
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(r.rows), 'Payments'); XLSX.writeFile(wb, 'Payments ' + $('rf').value + ' to ' + $('rt').value + '.xlsx'); };
-$('lx').onclick = async () => { const r = await api('a_loans'); const rows = r.loans.map(l => ({ 'Loan No': l.loan_no, Borrower: l.borrower, Mobile: l.mobile, Area: l.area, Collector: l.collector, Frequency: LK.freq(l.frequency),
-    Installment: l.installment, 'Total payable': l.total, Paid: l.paid, Balance: l.balance, 'Behind by': l.arrears, 'Start date': l.start }));
+$('lx').onclick = async () => { const r = await api('a_loans'); const rows = r.loans.map(l => ({ 'Loan No': l.loan_no, Borrower: l.borrower, Mobile: l.mobile, Barangay: l.barangay, 'Purok/Sitio': l.purok, Collector: l.collector,
+    Schedule: LK.freq(l.frequency), Installment: l.installment, 'Total payable': l.total, Paid: l.paid, Balance: l.balance, Unsettled: l.unsettled, 'Missed payments': l.missed, 'Release date': l.start }));
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Loans'); XLSX.writeFile(wb, 'Loan list ' + today() + '.xlsx'); };
 
 // ---------- Audit
-async function loadAudit() { const r = await api('a_audit'); const nice = { login: 'Logged in', add_user: 'Added person', revoke_user: 'Removed access', add_loan: 'New loan', import_borrowers: 'Excel import', remit: 'Recorded remit', company_setup: 'Company set up' };
+async function loadAudit() { const r = await api('a_audit'); const nice = { login: 'Logged in', add_user: 'Added person', revoke_user: 'Removed access', add_loan: 'New loan', import_borrowers: 'Excel import', remit: 'Recorded remit',
+    company_setup: 'Company set up', view_collector: 'Viewed collector records', access_request: 'Requested office access', access_approved: 'Access approved by SVProTeam', access_declined: 'Access declined by SVProTeam' };
   $('aud').innerHTML = r.rows.map(a => '<tr><td class="sm">' + a.at + '</td><td>' + LK.esc(a.who || 'System') + '</td><td>' + (nice[a.action] || LK.esc(a.action)) + '</td><td class="sm mut">' +
     LK.esc([a.entity_id, Object.entries(a.details || {}).map(e => e[0] + ': ' + e[1]).join(', ')].filter(Boolean).join(' · ')) + '</td></tr>').join(''); }
 

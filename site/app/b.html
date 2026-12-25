@@ -20,6 +20,7 @@ document.getElementById('f').onsubmit = async e => { e.preventDefault(); const m
     document.getElementById('main').innerHTML = '<h2 style="margin:4px 0 14px">Hello, ' + LK.esc(r.name) + '</h2>' + r.loans.map(l =>
       '<div class="card"><div class="row"><b class="grow">' + LK.esc(l.loan_no) + '</b><span class="tag">' + LK.freq(l.frequency) + ' ' + LK.peso(l.installment) + '</span></div>' +
       '<div class="kpis" style="margin-top:10px"><div class="kpi"><div class="l">Total</div><div class="v">' + LK.peso(l.total) + '</div></div><div class="kpi"><div class="l">Paid</div><div class="v">' + LK.peso(l.paid) + '</div></div><div class="kpi"><div class="l">Balance</div><div class="v">' + LK.peso(l.balance) + '</div></div></div>' +
+      (l.unsettled > 0 ? '<div class="msg err">You have a missed payment of ' + LK.peso(l.unsettled) + '. Please settle it with your collector.</div>' : '') +
       '<table><thead><tr><th>Date</th><th>Receipt</th><th>Collector</th><th class="r">Amount</th></tr></thead><tbody>' + (l.payments.map(p => '<tr><td>' + p.date + '</td><td>' + LK.esc(p.receipt) + '</td><td>' + LK.esc(p.collector) + '</td><td class="r">' + LK.peso(p.amount) + '</td></tr>').join('') || '<tr><td colspan="4" class="mut">No payments recorded in the app yet. Earlier payments are included in "Paid".</td></tr>') + '</tbody></table></div>').join('') +
       '<p class="mut sm center">If a payment you made is missing, tell your lender\'s office and show your receipt.</p>';
   } catch (err) { LK.msg(m, 'Could not connect. Please try again.'); } };

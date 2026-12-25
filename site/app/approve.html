@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Access request · SVProTeam</title><link rel="stylesheet" href="app.css"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"></head>
+<body>
+<header><span class="brand">SVProTeam</span><b>Dashboard access request</b></header>
+<main style="max-width:520px"><div class="card" id="box"><p class="mut">Loading…</p></div></main>
+<script src="app.js"></script>
+<script>
+const R = new URLSearchParams(location.search).get('r'), box = document.getElementById('box');
+async function load() {
+  const r = await LK.call('access_info', { r: R });
+  if (r.error) { box.innerHTML = '<p>' + LK.esc(r.error) + '</p>'; return; }
+  const done = r.status !== 'pending';
+  box.innerHTML = '<h3 style="margin:0 0 8px">' + LK.esc(r.company) + '</h3><table><tbody>' +
+    [['Person', r.name], ['Email', r.email], ['Role', r.role], ['Requested by', r.by], ['How asked', r.channel], ['Note', r.note], ['Sent', r.at]].filter(x => x[1]).map(x => '<tr><th>' + x[0] + '</th><td>' + LK.esc(x[1]) + '</td></tr>').join('') +
+    '</tbody></table>' + (done ? '<div class="msg ' + (r.status === 'approved' ? 'ok' : 'err') + '">This request is ' + LK.esc(r.status) + '.</div>' :
+    '<p class="mut sm">Before approving, confirm with the owner or admin by text or call that they really want this person to have access.</p><div class="row"><button id="ok">Approve and send login email</button><button class="danger" id="no">Decline</button></div>') + '<div id="m"></div>';
+  if (!done) { document.getElementById('ok').onclick = () => decide('approve'); document.getElementById('no').onclick = () => decide('decline'); }
+}
+async function decide(d) {
+  if (!confirm(d === 'approve' ? 'Approve this person and email them the login steps?' : 'Decline this request?')) return;
+  const r = await LK.call('access_decide', { r: R, decision: d });
+  if (r.error) return LK.msg(document.getElementById('m'), r.error);
+  load();
+}
+load().catch(() => box.innerHTML = '<p>Could not connect. Please try again.</p>');
+</script>
+</body></html>
