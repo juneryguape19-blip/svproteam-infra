@@ -6,7 +6,7 @@
 <header><span class="brand">SVProTeam</span><b id="co">Lending Kit</b><span class="sp"></span><span class="mut sm" id="who"></span><button class="ghost" id="out">Log out</button></header>
 <main>
   <div class="tabs" id="tabs">
-    <button data-t="today" class="on">Today</button><button data-t="uns">Unsettled</button><button data-t="loans">Loans</button><button data-t="staff">Staff</button>
+    <button data-t="today" class="on">Today</button><button data-t="uns">Unsettled</button><button data-t="att">Attendance</button><button data-t="loans">Loans</button><button data-t="staff">Staff</button>
     <button data-t="import">Import</button><button data-t="reports">Reports</button><button data-t="audit">Audit log</button>
   </div>
   <div id="m"></div>
@@ -24,6 +24,16 @@
     <div class="card"><div class="row"><div class="grow"><h3 style="margin:0">Unsettled payments</h3><p class="mut sm" style="margin:2px 0 0">Accounts with a missed payment. A name leaves this list only when all missed payments are paid.</p></div>
       <select id="uc" style="max-width:220px"><option value="">All collectors</option></select><input id="uq" placeholder="Search" style="max-width:200px"><button class="ghost" id="ux">Excel</button></div></div>
     <div id="ulist"></div>
+  </section>
+
+  <section id="t-att" hidden>
+    <div class="card"><div class="row"><div class="grow"><h3 style="margin:0">Attendance</h3><p class="mut sm" style="margin:2px 0 0" id="atinfo">Time in and time out of field staff, with location.</p></div>
+      <input type="date" id="ad" style="max-width:170px"><button class="ghost" id="aref">Refresh</button></div>
+      <div class="kpis" id="akpis" style="margin-top:10px"></div>
+      <div class="tw"><table><thead><tr><th>Name</th><th>Time in</th><th>Time out</th><th class="r">Hours</th></tr></thead><tbody id="arows"></tbody></table></div></div>
+    <div class="card"><h3 style="margin:0 0 6px">Attendance report (Excel)</h3>
+      <div class="row"><div><label>From</label><input type="date" id="af1"></div><div><label>To</label><input type="date" id="af2"></div><div style="padding-top:22px"><button id="ax">Download Excel</button></div></div>
+      <p class="mut sm">Every time in and time out, with in-area check, distance from the area, GPS status and how late a no-signal record was sent. Up to 3 months.</p></div>
   </section>
 
   <section id="t-loans" hidden>
@@ -97,7 +107,7 @@ function show(t) {
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   document.querySelectorAll('main section').forEach(s => s.hidden = s.id !== 't-' + t);
   LK.msg(M, '');
-  ({ today: loadHome, uns: loadUns, loans: loadLoans, staff: loadUsers, audit: loadAudit, import: loadUsers, reports: () => {} })[t]().catch(e => { if (e.message !== 'auth') LK.msg(M, 'Could not load. Check your internet.'); });
+  ({ today: loadHome, uns: loadUns, att: loadAtt, loans: loadLoans, staff: loadUsers, audit: loadAudit, import: loadUsers, reports: () => {} })[t]().catch(e => { if (e.message !== 'auth') LK.msg(M, 'Could not load. Check your internet.'); });
 }
 function copy(text, label) { navigator.clipboard.writeText(text).then(() => LK.msg(M, label + ' copied.', true), () => prompt('Copy this link:', text)); }
 const pct = (a, b) => b ? Math.round(a * 100 / b) : 0;
@@ -109,10 +119,10 @@ async function loadHome() {
   const t = r.totals, gap = t.collected - t.remitted, miss = t.target - t.target_paid;
   $('kpis').innerHTML = [['Target accounts today', t.target], ['Paid', t.target_paid + ' <span class="sm pos">' + pct(t.target_paid, t.target) + '%</span>'], ['Not yet paid', '<span class="neg">-' + miss + '</span> <span class="sm neg">' + pct(miss, t.target) + '%</span>'],
     ['Unsettled', '<span class="neg">' + t.unsettled + '</span> <span class="sm mut">' + LK.peso(t.unsettled_amount) + '</span>'], ['Collected today', LK.peso(t.collected)], ['Not yet remitted', LK.peso(gap)],
-    ['Outstanding balance', LK.peso(t.outstanding)], ['People / limit', r.company.heads + ' / ' + r.company.head_limit]]
+    ['Timed in', t.timed_in + ' / ' + r.collectors.length + (t.late ? ' <span class="sm" style="color:var(--yel)">' + t.late + ' late</span>' : '') + (t.outside ? ' <span class="sm neg">' + t.outside + ' outside</span>' : '')], ['Outstanding balance', LK.peso(t.outstanding)], ['People / limit', r.company.heads + ' / ' + r.company.head_limit]]
     .map(k => '<div class="kpi"><div class="l">' + k[0] + '</div><div class="v">' + k[1] + '</div></div>').join('');
   $('cols').innerHTML = r.collectors.map(c => { const g = c.collected - c.remitted, m = c.target - c.target_paid;
-    return '<tr><td><b>' + LK.esc(c.name) + '</b><div class="mut sm">' + LK.esc(c.area || '') + ' · ' + c.accounts + ' accounts</div></td><td class="r">' + c.target + '</td><td class="r pos">' + c.target_paid +
+    return '<tr><td><b>' + LK.esc(c.name) + '</b><div class="mut sm">' + LK.esc(c.area || '') + ' · ' + c.accounts + ' accounts</div><div class="sm">' + (c.att && c.att.in ? LK.attTag(c.att.in, 'in') : '<span class="neg">Not timed in</span>') + '</div></td><td class="r">' + c.target + '</td><td class="r pos">' + c.target_paid +
       '</td><td class="r">' + (m > 0 ? '<span class="neg">-' + m + ' (' + pct(m, c.target) + '%)</span>' : '<span class="pos">0</span>') + '</td><td class="r">' + (c.unsettled ? '<span class="tag red">' + c.unsettled + ' · ' + LK.peso(c.unsettled_amount) + '</span>' +
       '<div class="mut sm">' + c.unsettled_reasons + ' with reason</div>' : '<span class="tag grn">0</span>') + '</td><td class="r">' + LK.peso(c.collected) + '<div class="mut sm">' + c.payments + ' payments</div></td><td class="r">' +
       (g > 0 ? '<span class="tag yel">' + LK.peso(g) + '</span>' : '<span class="tag grn">' + LK.peso(0) + '</span>') + '</td><td class="row" style="justify-content:flex-end"><button class="ghost" onclick="viewColl(' + c.id + ')">View</button>' +
@@ -198,7 +208,8 @@ function areaOpts() { return '<option value="">—</option>' + D.areas.map(a => 
 async function loadUsers(quiet) {
   const r = await api('a_users'); D.users = r.users; D.areas = r.areas;
   document.querySelectorAll('.areasel').forEach(s => s.innerHTML = areaOpts());
-  $('areas').textContent = D.areas.map(a => a.name).join(' · ') || 'No areas yet.';
+  $('areas').innerHTML = D.areas.length ? '<table><tbody>' + D.areas.map(a => '<tr><td><b>' + LK.esc(a.name) + '</b></td><td class="sm">' + (a.lat != null ? '<a target="_blank" rel="noopener" href="https://maps.google.com/?q=' + a.lat + ',' + a.lng + '">' + a.lat + ', ' + a.lng + '</a> · within ' + a.radius + ' m' : '<span class="tag yel">No location yet</span>') +
+    '</td><td class="r"><button class="ghost" onclick="setArea(' + a.id + ')">Set location</button></td></tr>').join('') + '</tbody></table><p class="mut sm" style="margin:6px 0 0">The area location is used to check if time in and time out happened inside the area.</p>' : 'No areas yet.';
   if (quiet) return;
   const st = { pending: 'yel', approved: 'grn', declined: 'red', expired: '' };
   $('reqs').innerHTML = r.requests.length ? '<table><thead><tr><th>Person</th><th>Role</th><th>Requested</th><th>Status</th></tr></thead><tbody>' + r.requests.map(q => '<tr><td>' + LK.esc(q.name) + '<div class="mut sm">' + LK.esc(q.email) + '</div></td><td>' + LK.esc(q.role) +
@@ -253,8 +264,40 @@ $('lx').onclick = async () => { const r = await api('a_loans'); const rows = r.l
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Loans'); XLSX.writeFile(wb, 'Loan list ' + today() + '.xlsx'); };
 
 // ---------- Audit
+// ---------- Attendance
+const hrs = (a, b) => { if (!a || !b) return ''; const p = t => { const m = t.match(/(\d+):(\d+) (AM|PM)/); return (m[1] % 12 + (m[3] === 'PM' ? 12 : 0)) * 60 + +m[2]; }; const d = p(b.time) - p(a.time); return d > 0 ? (d / 60).toFixed(1) : ''; };
+async function loadAtt() {
+  if (!$('ad').value) { $('ad').value = today(); $('af1').value = today().slice(0, 8) + '01'; $('af2').value = today(); }
+  const r = await api('a_attendance', { date: $('ad').value }); if (r.error) return LK.msg(M, r.error);
+  $('atinfo').textContent = 'Work starts ' + r.work_start + '. Time in after ' + r.grace + ' minutes is marked late. Location is checked against the person\'s area.';
+  const S = r.staff, inn = S.filter(x => x.att.in), late = inn.filter(x => x.att.in.late), out = S.filter(x => x.att.in && x.att.in.in_area === false || x.att.out && x.att.out.in_area === false), ns = S.filter(x => (x.att.in && x.att.in.gps === 'no_signal') || (x.att.out && x.att.out.gps === 'no_signal'));
+  $('akpis').innerHTML = [['Timed in', inn.length + ' / ' + S.length], ['Not timed in', '<span class="neg">' + (S.length - inn.length) + '</span>'], ['Late', '<span style="color:var(--yel)">' + late.length + '</span>'], ['Outside area', '<span class="neg">' + out.length + '</span>'], ['No signal', ns.length]]
+    .map(k => '<div class="kpi"><div class="l">' + k[0] + '</div><div class="v">' + k[1] + '</div></div>').join('');
+  $('arows').innerHTML = S.map(x => '<tr><td><b>' + LK.esc(x.name) + '</b><div class="mut sm">' + LK.esc(x.area || 'No area') + (x.role === 'ci' ? ' · CI' : '') + (x.area_set ? '' : ' · area location not set') + '</div></td><td class="sm">' +
+    (x.att.in ? LK.attTag(x.att.in, 'in') : '<span class="neg">Not timed in</span>') + '</td><td class="sm">' + (x.att.out ? LK.attTag(x.att.out, 'out') : (x.att.in ? '<span class="mut">Not yet</span>' : '')) + '</td><td class="r">' + hrs(x.att.in, x.att.out) + '</td></tr>').join('') ||
+    '<tr><td colspan="4" class="mut">No field staff yet.</td></tr>';
+}
+$('ad').onchange = () => loadAtt(); $('aref').onclick = () => loadAtt();
+$('ax').onclick = async () => { const r = await api('a_att_report', { from: $('af1').value, to: $('af2').value }); if (r.error) return LK.msg(M, r.error);
+  const rows = r.rows.map(x => ({ Date: x.date, Time: x.time, Name: x.name, Area: x.area || '', Type: x.kind === 'in' ? 'Time in' : 'Time out', 'In area': x.in_area === true ? 'Yes' : x.in_area === false ? 'No' : '',
+    'Distance from area (m)': x.distance_m == null ? '' : x.distance_m, GPS: x.gps === 'no_signal' ? 'No signal' : 'OK', 'Sent later (min)': x.sent_late_min, Map: x.lat ? 'https://maps.google.com/?q=' + x.lat + ',' + x.lng : '' }));
+  if (!rows.length) return LK.msg(M, 'No attendance in that range.');
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Attendance'); XLSX.writeFile(wb, 'Attendance ' + $('af1').value + ' to ' + $('af2').value + '.xlsx'); };
+window.setArea = id => {
+  const a = D.areas.find(x => x.id === id);
+  modal('<h3 style="margin:0 0 6px">Location of ' + LK.esc(a.name) + '</h3><p class="mut sm">Stand in the middle of the area and tap "Use my location", or open Google Maps, press and hold the center of the area, and copy the numbers shown (latitude, longitude).</p>' +
+    '<label>Latitude, longitude</label><input id="sl" placeholder="11.0384, 124.6216" value="' + (a.lat != null ? a.lat + ', ' + a.lng : '') + '"><button class="ghost" id="sme" style="margin-top:6px">Use my location</button>' +
+    '<label>Allowed distance from the center (meters)</label><input id="sr" type="number" min="100" max="20000" step="100" value="' + (a.radius || 2000) + '">' +
+    '<div class="row" style="margin-top:12px"><button id="ss">Save location</button><button class="ghost" onclick="closeModal()">Cancel</button></div><div id="sm"></div>');
+  $('sme').onclick = () => { if (!navigator.geolocation) return LK.msg($('sm'), 'This device cannot share location.'); LK.msg($('sm'), 'Getting your location…', true);
+    navigator.geolocation.getCurrentPosition(p => { $('sl').value = p.coords.latitude.toFixed(6) + ', ' + p.coords.longitude.toFixed(6); LK.msg($('sm'), 'Location found (±' + Math.round(p.coords.accuracy) + ' m).', true); },
+      () => LK.msg($('sm'), 'Could not get your location. Allow location for this site and try again.'), { enableHighAccuracy: true, timeout: 15000 }); };
+  $('ss').onclick = async () => { const m = $('sl').value.match(/(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/); if (!m) return LK.msg($('sm'), 'Enter latitude and longitude, like 11.0384, 124.6216.');
+    const r = await api('a_set_area', { area_id: id, lat: m[1], lng: m[2], radius: $('sr').value }); if (r.error) return LK.msg($('sm'), r.error); closeModal(); loadUsers(); };
+};
+
 async function loadAudit() { const r = await api('a_audit'); const nice = { login: 'Logged in', add_user: 'Added person', revoke_user: 'Removed access', add_loan: 'New loan', import_borrowers: 'Excel import', remit: 'Recorded remit',
-    company_setup: 'Company set up', view_collector: 'Viewed collector records', access_request: 'Requested office access', access_approved: 'Access approved by SVProTeam', access_declined: 'Access declined by SVProTeam' };
+    company_setup: 'Company set up', view_collector: 'Viewed collector records', set_area: 'Set area location', access_request: 'Requested office access', access_approved: 'Access approved by SVProTeam', access_declined: 'Access declined by SVProTeam' };
   $('aud').innerHTML = r.rows.map(a => '<tr><td class="sm">' + a.at + '</td><td>' + LK.esc(a.who || 'System') + '</td><td>' + (nice[a.action] || LK.esc(a.action)) + '</td><td class="sm mut">' +
     LK.esc([a.entity_id, Object.entries(a.details || {}).map(e => e[0] + ': ' + e[1]).join(', ')].filter(Boolean).join(' · ')) + '</td></tr>').join(''); }
 

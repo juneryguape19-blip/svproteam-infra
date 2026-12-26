@@ -20,6 +20,19 @@ const LK = {
     const n = inst > 0 ? Math.ceil(a / inst) : 0;
     return '<span class="tag ' + (n >= 3 ? 'red' : 'yel') + '">' + (n ? n + ' missed · ' : '') + LK.peso(a) + '</span>';
   },
+  // one attendance record (time in or time out) as short tags
+  attTag(a, kind) {
+    if (!a) return '';
+    const t = ['<b>' + (kind === 'out' ? 'Out ' : 'In ') + a.time + '</b>'];
+    if (a.gps === 'no_signal') t.push('<span class="tag vio">No signal</span>');
+    else if (a.in_area === true) t.push('<span class="tag grn">In area</span>');
+    else if (a.in_area === false) t.push('<span class="tag red">Outside area · ' + (a.distance >= 1000 ? (a.distance / 1000).toFixed(1) + ' km' : a.distance + ' m') + '</span>');
+    else t.push('<span class="tag">Area not set</span>');
+    if (a.late) t.push('<span class="tag yel">Late</span>');
+    if (a.sent_late_min >= 5) t.push('<span class="tag vio">Sent ' + (a.sent_late_min >= 60 ? Math.round(a.sent_late_min / 6) / 10 + ' h' : a.sent_late_min + ' min') + ' later</span>');
+    if (a.lat) t.push('<a target="_blank" rel="noopener" href="https://maps.google.com/?q=' + a.lat + ',' + a.lng + '">Map</a>');
+    return t.join(' ');
+  },
   FREQS: [['daily', 'Daily'], ['weekly', 'Weekly'], ['semi_monthly', '15th/30th'], ['monthly', 'Monthly']],
   place(l) { return [l.purok, l.barangay ? 'Brgy ' + l.barangay : ''].filter(Boolean).join(', '); },
   // status line for one account

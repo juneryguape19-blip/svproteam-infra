@@ -6,9 +6,10 @@
 <main style="max-width:680px">
   <div id="m"></div>
   <div id="q"></div>
+  <div class="card" id="att"></div>
   <div class="kpis"><div class="kpi"><div class="l">Target today</div><div class="v" id="k1">—</div></div><div class="kpi"><div class="l">Collected</div><div class="v" id="k2">—</div></div><div class="kpi"><div class="l">Unsettled</div><div class="v" id="k3">—</div></div></div>
   <div id="view"></div>
-  <p class="mut sm center">Your location is saved only when you record a payment or a visit, so the office can confirm where it happened.</p>
+  <p class="mut sm center">Your location is saved only when you time in, time out, or record a payment or a visit, so the office can confirm where it happened.</p>
 </main>
 <div class="modal" id="mod"><div class="card" id="modc"></div></div>
 <script src="app.js"></script>
@@ -36,8 +37,32 @@ async function load() {
   } catch (e) { net(false); try { D = JSON.parse(LK.store.get('lk_cache')); } catch (x) {} if (!D) return LK.msg(M, 'No internet. Connect once to load your borrowers.'); LK.msg(M, 'Offline: showing your last saved list.'); }
   $('nm').textContent = D.me.name + (D.me.area ? ' · ' + D.me.area : '');
   const t = D.totals; $('k1').textContent = t.target_paid + ' / ' + t.target; $('k2').textContent = LK.peso(t.collected); $('k3').textContent = t.unsettled;
+  drawAtt();
   LK.renderColl($('view'), D, { receipts: true, onPick: open });
   drawQueue();
+}
+
+// ---------- attendance
+function drawAtt() {
+  const a = D.att || {}, q = queue().filter(x => x.type === 'attend'), qin = q.find(x => x.kind === 'in'), qout = q.find(x => x.kind === 'out');
+  const hasIn = a.in || qin, hasOut = a.out || qout;
+  let h = '<div class="row"><div class="grow"><div class="l mut sm">Attendance today' + (D.me.work_start ? ' · work starts ' + D.me.work_start : '') + '</div>';
+  h += a.in ? '<div>' + LK.attTag(a.in, 'in') + '</div>' : (qin ? '<div><b>In ' + new Date(qin.at).toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit' }) + '</b> <span class="tag vio">Waiting for signal</span></div>' : '<div class="neg">Not yet timed in</div>');
+  if (a.out) h += '<div>' + LK.attTag(a.out, 'out') + '</div>'; else if (qout) h += '<div><b>Out ' + new Date(qout.at).toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit' }) + '</b> <span class="tag vio">Waiting for signal</span></div>';
+  h += '</div>';
+  if (!hasIn) h += '<button id="ain">Time in</button>'; else if (!hasOut) h += '<button class="ghost" id="aout">Time out</button>'; else h += '<span class="tag grn">Done for today</span>';
+  h += '</div>' + (D.me.area_set === false ? '<p class="mut sm" style="margin:6px 0 0">Your area has no location set yet, so the office sees your location but not "in area".</p>' : '');
+  $('att').innerHTML = h;
+  if ($('ain')) $('ain').onclick = () => attend('in'); if ($('aout')) $('aout').onclick = () => attend('out');
+}
+async function attend(kind) {
+  const b = $(kind === 'in' ? 'ain' : 'aout'); b.disabled = true; LK.msg(M, 'Getting your location…', true);
+  const g = await gps();
+  if (!g && !confirm('No GPS location. Save this ' + (kind === 'in' ? 'time in' : 'time out') + ' as "no signal"? The office will see it marked.')) { b.disabled = false; return LK.msg(M, ''); }
+  const p = { type: 'attend', k: K, kind, client_ref: ref(), at: new Date().toISOString(), borrower: '', ...(g ? Object.assign(g, { gps: 'ok' }) : { gps: 'no_signal' }) };
+  try { const r = await post(p); if (r.error) { b.disabled = false; return LK.msg(M, r.error); }
+    await load(); LK.msg(M, (kind === 'in' ? 'Timed in at ' : 'Timed out at ') + r.time + (r.in_area === false ? '. You are outside your area; the office will see this.' : '.'), true);
+  } catch (e) { const q = queue(); q.push(p); setQueue(q); LK.msg(M, 'No signal. Your ' + (kind === 'in' ? 'time in' : 'time out') + ' is saved on this phone with the time it happened, and will send when you are back online.', true); drawAtt(); }
 }
 
 function gps() { return new Promise(res => { if (!navigator.geolocation) return res(null);
@@ -70,7 +95,7 @@ function open(l) {
 }
 
 function body(p) { const b = Object.assign({}, p); delete b.type; delete b.borrower; b.offline_min = Math.max(0, Math.round((Date.now() - new Date(p.paid_at || p.at)) / 6e4)); return b; }
-async function post(p) { return LK.call(p.type === 'visit' ? 'c_visit' : 'c_pay', body(p)); }
+async function post(p) { return LK.call(p.type === 'attend' ? 'c_attend' : p.type === 'visit' ? 'c_visit' : 'c_pay', body(p)); }
 async function send(p) {
   try { const r = await post(p);
     if (r.error) { closeModal(); LK.msg(M, r.error); return; }
@@ -81,7 +106,7 @@ async function send(p) {
     closeModal(); LK.msg(M, 'No signal. ' + (p.type === 'visit' ? 'Reason' : 'Payment of ' + LK.peso(p.amount)) + ' for ' + p.borrower + ' is saved on this phone and will send when you are back online.', true); }
 }
 async function flush() { const q = queue(); if (!q.length) return; const left = [];
-  for (const p of q) { try { const r = await post(p); if (r.error && r.error !== 'auth') LK.msg(M, 'A saved record for ' + p.borrower + ' was not accepted: ' + r.error); } catch (e) { left.push(p); } }
+  for (const p of q) { try { const r = await post(p); if (r.error && r.error !== 'auth') LK.msg(M, 'A saved ' + (p.type === 'attend' ? 'attendance' : 'record for ' + p.borrower) + ' was not accepted: ' + r.error); } catch (e) { left.push(p); } }
   setQueue(left); load(); }
 function receipt(r) { modal('<div class="center"><div class="brand">' + LK.esc(D.me.company) + '</div><h3 style="margin:6px 0">Official receipt</h3><div class="big">' + LK.peso(r.amount) + '</div><p>' + LK.esc(r.receipt) + (r.duplicate ? ' (already saved)' : '') + '</p><p class="mut sm">' +
   LK.esc(r.borrower || '') + '<br>' + new Date().toLocaleString('en-PH') + '<br>Collected by ' + LK.esc(D.me.name) + (r.balance != null ? '<br>Remaining balance ' + LK.peso(r.balance) : '') +
