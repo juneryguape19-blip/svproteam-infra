@@ -34,3 +34,5 @@ details.box{background:var(--card);border:1px solid var(--line);border-radius:14
 details.box>summary::-webkit-details-marker{display:none}details.box[open]>summary{border-bottom:1px solid var(--line)}details.box .in{padding:4px 14px 12px}
 .pct{font-variant-numeric:tabular-nums}.neg{color:var(--red)}.pos{color:var(--grn)}
 .modal .card.wide{max-width:760px}
+
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:middle;margin-left:4px}.dot.green{background:var(--grn)}.dot.yellow{background:var(--yel)}.dot.red{background:var(--red)}

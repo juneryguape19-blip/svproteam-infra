@@ -35,9 +35,15 @@ const LK = {
   },
   FREQS: [['daily', 'Daily'], ['weekly', 'Weekly'], ['semi_monthly', '15th/30th'], ['monthly', 'Monthly']],
   place(l) { return [l.purok, l.barangay ? 'Brgy ' + l.barangay : ''].filter(Boolean).join(', '); },
+  // payment record of the whole contract: delays are counted even after they are paid
+  rate(l) {
+    if (l.rating == null) return '';
+    if (l.rating === 'green') return '<span class="tag grn">Good payer</span>';
+    return '<span class="tag ' + (l.rating === 'red' ? 'red' : 'yel') + '">' + (l.rating === 'red' ? 'Red flag · ' : '') + l.delays + (l.delays === 1 ? ' delay' : ' delays') + '</span>';
+  },
   // status line for one account
   status(l) {
-    const t = [];
+    const t = [LK.rate(l)].filter(Boolean);
     if (l.unsettled > 0) t.push(LK.arrearsTag(l.unsettled, l.installment));
     if (l.paid_today > 0) t.push('<span class="tag grn">Paid today ' + LK.peso(l.paid_today) + '</span>');
     else if (l.due_now > 0) t.push('<span class="tag">Collect ' + LK.peso(l.due_now) + '</span>');
@@ -54,7 +60,7 @@ const LK = {
     let h = '<div class="cards">' + card('uns', 'Unsettled', uns.length, LK.peso(uns.reduce((a, l) => a + l.unsettled, 0)), 'uns') +
       LK.FREQS.map(f => { const g = L.filter(l => l.frequency === f[0]); return card(f[0], f[1], g.length, g.filter(l => l.target).length + ' to collect today'); }).join('') +
       (opt.receipts ? card('rec', 'Receipts today', D.receipts.length, LK.peso(D.totals.collected)) : '') + '</div>';
-    h += '<input class="srch" placeholder="Search name, purok, barangay or loan no." value="' + LK.esc(st.q) + '" style="margin-bottom:6px"><div class="lst"></div>';
+    h += '<input class="srch" placeholder="Search name, purok, barangay or loan no." value="' + LK.esc(st.q) + '" style="margin-bottom:6px"><p class="mut sm" style="margin:0 0 6px"><span class="dot green"></span> Good payer &nbsp; <span class="dot yellow"></span> Has delays &nbsp; <span class="dot red"></span> Red flag. Delays count for the whole loan, even after they are paid.</p><div class="lst"></div>';
     root.innerHTML = h;
     const draw = () => {
       const box = root.querySelector('.lst');
@@ -66,7 +72,7 @@ const LK = {
       rows.forEach(l => { const brgy = l.barangay || 'No barangay';
         if (brgy !== cur) { cur = brgy; n = 0; const cnt = rows.filter(x => (x.barangay || 'No barangay') === brgy).length; html += '<div class="grp"><b>' + LK.esc(brgy === 'No barangay' ? brgy : 'Brgy ' + brgy) + '</b><span class="mut sm">' + cnt + (cnt === 1 ? ' account' : ' accounts') + '</span></div>'; }
         n++;
-        html += '<div class="it" data-id="' + l.id + '"><div><span class="no">' + n + '.</span><b>' + LK.esc(l.borrower) + '</b><div class="mut sm" style="margin-left:28px">' + LK.esc(l.purok || '') + ' · ' + LK.esc(l.loan_no) + ' · ' + LK.freq(l.frequency) + ' ' + LK.peso(l.installment) +
+        html += '<div class="it" data-id="' + l.id + '"><div><span class="no">' + n + '.</span><b>' + LK.esc(l.borrower) + '</b>' + (l.rating ? ' <span class="dot ' + l.rating + '"></span>' : '') + '<div class="mut sm" style="margin-left:28px">' + LK.esc(l.purok || '') + ' · ' + LK.esc(l.loan_no) + ' · ' + LK.freq(l.frequency) + ' ' + LK.peso(l.installment) +
           '</div></div><div class="r">' + (LK.status(l) || '<span class="tag grn">Updated</span>') + '<div class="mut sm">Balance ' + LK.peso(l.balance) + '</div></div></div>'; });
       box.innerHTML = html || '<p class="mut">' + (st.tab === 'uns' ? 'No unsettled accounts. Good work!' : 'No accounts here.') + '</p>';
       box.querySelectorAll('.it').forEach(el => el.onclick = () => opt.onPick && opt.onPick(L.find(l => l.id == el.dataset.id)));

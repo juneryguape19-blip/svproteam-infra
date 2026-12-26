@@ -13,7 +13,7 @@
 
   <section id="t-today">
     <div class="kpis" id="kpis"></div>
-    <div class="card"><div class="row"><h3 class="grow" style="margin:0">Collectors today</h3><button class="ghost" id="refresh">Refresh</button></div>
+    <div class="card"><div class="row"><h3 class="grow" style="margin:0">Collectors today</h3><span class="mut sm">Updates every 30 seconds</span><button class="ghost" id="refresh">Refresh</button></div>
       <p class="mut sm" style="margin:4px 0 0">Target = accounts to collect today (scheduled today plus unsettled). Paid = target accounts that paid today.</p>
       <div class="tw"><table><thead><tr><th>Collector</th><th class="r">Target</th><th class="r">Paid</th><th class="r">Not yet paid</th><th class="r">Unsettled</th><th class="r">Collected</th><th class="r">Not remitted</th><th></th></tr></thead><tbody id="cols"></tbody></table></div></div>
     <div class="card"><h3 style="margin:0 0 8px">Payments today</h3>
@@ -39,6 +39,7 @@
   <section id="t-loans" hidden>
     <div class="card"><div class="row"><input class="grow" id="lq" placeholder="Search borrower, loan no., barangay, purok or collector" style="max-width:420px">
       <select id="lf" style="max-width:170px"><option value="">All schedules</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="semi_monthly">15th/30th</option><option value="monthly">Monthly</option></select>
+      <select id="lrt" style="max-width:170px"><option value="">All payers</option><option value="green">Good payers</option><option value="yellow">Has delays</option><option value="red">Red flag</option></select>
       <button id="newloan">New loan</button></div></div>
     <div class="card"><div class="tw"><table><thead><tr><th>#</th><th>Borrower</th><th>Barangay / Purok</th><th>Collector</th><th>Terms</th><th class="r">Paid</th><th class="r">Balance</th><th>Status</th><th></th></tr></thead><tbody id="loans"></tbody></table></div></div>
   </section>
@@ -132,6 +133,8 @@ async function loadHome() {
     (p.lat ? '<a target="_blank" rel="noopener" href="https://maps.google.com/?q=' + p.lat + ',' + p.lng + '">Map</a> <span class="mut sm">±' + Math.round(p.acc || 0) + 'm</span>' : '')) + '</td></tr>').join('') || '<tr><td colspan="6" class="mut">No payments yet today.</td></tr>';
 }
 $('refresh').onclick = () => loadHome();
+// real-time: refresh the Today tab every 30 seconds while it is open and no window is showing
+setInterval(() => { if (!$('t-today').hidden && !$('mod').classList.contains('on') && document.visibilityState === 'visible') loadHome().catch(() => {}); }, 30000);
 window.remit = id => {
   const c = D.home.collectors.find(x => x.id === id), g = c.collected - c.remitted;
   modal('<h3 style="margin:0 0 8px">Remit from ' + LK.esc(c.name) + '</h3><p class="mut sm">Collected today ' + LK.peso(c.collected) + ' · already remitted ' + LK.peso(c.remitted) + '</p>' +
@@ -179,15 +182,15 @@ $('ux').onclick = () => { const rows = D.uns.map(l => ({ Collector: l.collector,
 // ---------- Loans
 async function loadLoans() { const r = await api('a_loans'); D.loans = r.loans; drawLoans(); if (!D.users.length) await loadUsers(true); }
 function drawLoans() {
-  const q = $('lq').value.toLowerCase(), f = $('lf').value;
-  const rows = D.loans.filter(l => (!f || l.frequency === f) && (!q || [l.borrower, l.loan_no, l.barangay, l.purok, l.collector].join(' ').toLowerCase().includes(q))).slice(0, 600);
+  const q = $('lq').value.toLowerCase(), f = $('lf').value, rt = $('lrt').value;
+  const rows = D.loans.filter(l => (!f || l.frequency === f) && (!rt || l.rating === rt) && (!q || [l.borrower, l.loan_no, l.barangay, l.purok, l.collector].join(' ').toLowerCase().includes(q))).slice(0, 600);
   let cur = null, n = 0;
   $('loans').innerHTML = rows.map(l => { if ((l.barangay || '') !== cur) { cur = l.barangay || ''; n = 0; } n++;
     return '<tr><td class="mut">' + n + '</td><td>' + LK.esc(l.borrower) + '<div class="mut sm">' + LK.esc(l.loan_no) + ' · ' + LK.esc(l.mobile || '') + '</div></td><td>' + LK.esc(l.barangay || '—') + '<div class="mut sm">' + LK.esc(l.purok || '') + '</div></td><td>' + LK.esc(l.collector || '') +
     '</td><td>' + LK.freq(l.frequency) + ' ' + LK.peso(l.installment) + '<div class="mut sm">total ' + LK.peso(l.total) + ' · since ' + l.start + '</div></td><td class="r">' + LK.peso(l.paid) + '</td><td class="r">' + LK.peso(l.balance) +
     '</td><td>' + (LK.status(l) || '<span class="tag grn">Updated</span>') + '</td><td><button class="ghost" onclick="bLink(\'' + l.borrower_key + '\')">Borrower link</button></td></tr>'; }).join('') || '<tr><td colspan="9" class="mut">No loans found.</td></tr>';
 }
-$('lq').oninput = drawLoans; $('lf').onchange = drawLoans;
+$('lq').oninput = drawLoans; $('lf').onchange = drawLoans; $('lrt').onchange = drawLoans;
 window.bLink = k => copy(location.origin + '/app/b.html?k=' + k, 'Borrower link (opens with the last 4 digits of their mobile)');
 $('newloan').onclick = () => {
   const cols = D.users.filter(u => u.role === 'collector' && u.active);
