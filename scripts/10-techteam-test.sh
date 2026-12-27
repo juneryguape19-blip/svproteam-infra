@@ -21,8 +21,10 @@ cat > /usr/local/sbin/svpt-playbook <<'EOF'
 # Allowed technical-team actions. Anything else is refused and logged.
 set -uo pipefail
 RAW="${SSH_ORIGINAL_COMMAND:-}"
-# n8n's SSH node sends "cd <dir> && <command>"; keep only the part after the last "&&".
-CMD="${RAW##*&&}"
+# n8n's SSH node prefixes a "cd <dir> ...;" step; keep only the part after the last ";" or "&&".
+# (The raw text is only compared, never executed.)
+CMD="${RAW##*;}"
+CMD="${CMD##*&&}"
 CMD="$(echo "$CMD" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
 LOG=/var/log/svpt-playbook.log
 echo "$(date -Is) raw=[$RAW] cmd=[$CMD]" >> "$LOG"
@@ -34,7 +36,7 @@ case "$CMD" in
     echo "== canary log"; docker logs --tail 5 svpt-canary 2>&1 || true ;;
   "restart canary") docker restart svpt-canary >/dev/null && echo "canary restarted" ;;
   "stop canary")    docker stop svpt-canary >/dev/null && echo "canary stopped (drill)" ;;
-  *) echo "refused: not an allowed playbook"; exit 1 ;;
+  *) echo "refused: not an allowed playbook [$CMD]"; exit 1 ;;
 esac
 EOF
 chmod 755 /usr/local/sbin/svpt-playbook
