@@ -20,9 +20,12 @@ cat > /usr/local/sbin/svpt-playbook <<'EOF'
 #!/usr/bin/env bash
 # Allowed technical-team actions. Anything else is refused and logged.
 set -uo pipefail
-CMD="${SSH_ORIGINAL_COMMAND:-}"
+RAW="${SSH_ORIGINAL_COMMAND:-}"
+# n8n's SSH node sends "cd <dir> && <command>"; keep only the part after the last "&&".
+CMD="${RAW##*&&}"
+CMD="$(echo "$CMD" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
 LOG=/var/log/svpt-playbook.log
-echo "$(date -Is) $CMD" >> "$LOG"
+echo "$(date -Is) raw=[$RAW] cmd=[$CMD]" >> "$LOG"
 case "$CMD" in
   "status")
     echo "== containers"; docker ps -a --format '{{.Names}}\t{{.Status}}' | grep -E '^svpt' || true
