@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>SVProTeam Setup Helper</title>
+<style>
+:root{--bg:#f6f8fb;--card:#fff;--ink:#0f172a;--mut:#5b6b80;--line:#e2e8f0;--acc:#0d9488;--acc2:#e6f6f4;--warn:#b45309;--warnbg:#fff7ed}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{background:#0b1220;color:#e8edf5;padding:22px 18px}
+header .in{max-width:860px;margin:0 auto}
+.brand{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#5eead4;font-weight:700}
+h1{margin:6px 0 4px;font-size:22px}
+header p{margin:0;color:#a9b6c8}
+main{max-width:860px;margin:0 auto;padding:18px}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.small{font-size:13px;color:var(--mut)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:14px 0 10px;scrollbar-width:thin}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:14px;color:var(--ink)}
+.tab.on{border-color:var(--acc);background:var(--acc2)}
+.tab .ok{color:var(--acc);margin-left:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h2{margin:0 0 4px;font-size:19px}
+.mode{display:flex;gap:8px;margin:14px 0}
+.mode button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px;font-weight:600;cursor:pointer;font-size:14px}
+.mode button.on{border-color:var(--acc);background:var(--acc2)}
+ol{padding-left:22px;margin:10px 0}
+li{margin:8px 0}
+a.go{display:inline-block;margin-top:4px;background:var(--acc);color:#fff;text-decoration:none;padding:6px 12px;border-radius:8px;font-weight:600;font-size:13px}
+code{background:#f1f5f9;border-radius:6px;padding:1px 6px;font-size:13px;word-break:break-all}
+.note{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 12px;margin:12px 0;font-size:14px}
+.info{background:var(--acc2);border-radius:10px;padding:10px 12px;margin:12px 0;font-size:14px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;font-size:14px}
+.btn.p{background:var(--acc);color:#fff}
+.btn.s{background:#eef2f7;color:var(--ink)}
+.btn:disabled{opacity:.55;cursor:default}
+textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:10px;padding:10px;font:14px system-ui,Arial,sans-serif;margin-top:8px}
+#help{display:none;margin-top:10px}
+#msg{min-height:22px;margin-top:10px;font-weight:600;color:var(--acc)}
+footer{max-width:860px;margin:0 auto;padding:6px 18px 30px;color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div class="brand">SVProTeam Setup Helper</div>
+  <h1 id="hi">Welcome</h1>
+  <p>Connect the accounts your automation needs. Do it yourself with these steps, or let us do it for you.</p>
+</div></header>
+<main>
+  <div class="small" id="prog">0 of 0 done</div>
+  <div class="bar"><i id="barfill"></i></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="card" id="card"></div>
+</main>
+<footer>
+  Your keys go straight into your own n8n. They never pass through SVProTeam. Never send a password or key through this page.
+  Payment accounts and payment details always stay with you.
+</footer>
+<script>
+var D = __DATA__;
+var OUR_EMAIL = "info@svproteam.com";
+var OUR_META_ID = "__META_ID__";
+var N8N = D.n8n || "";
+function n8nLink(label){ return N8N ? '<a class="go" target="_blank" rel="noopener" href="'+N8N+'/home/credentials">'+(label||'Open your n8n Credentials')+'</a>' : '<span class="small">(your n8n link will appear here once your n8n is ready)</span>'; }
+function go(url,label){ return ' <a class="go" target="_blank" rel="noopener" href="'+url+'">'+label+'</a>'; }
+var G = {
+  openai: { name: "OpenAI", what: "The AI brain for chat replies and text.",
+    diy: [
+      "Sign in or create your account."+go("https://platform.openai.com/","Open OpenAI"),
+      "Add a payment method or credits. Usage is billed by OpenAI directly to you."+go("https://platform.openai.com/settings/organization/billing","Open Billing"),
+      "Create a key: press <b>Create new secret key</b>, name it <code>n8n</code>, then copy it."+go("https://platform.openai.com/api-keys","Open API keys"),
+      "In your n8n, press <b>Create credential</b>, choose <b>OpenAI</b>, paste the key, then <b>Save</b>. "+n8nLink()
+    ],
+    dfy: [
+      "Add a payment method in Billing. Only you can do this part."+go("https://platform.openai.com/settings/organization/billing","Open Billing"),
+      "Invite us: go to <b>Settings &gt; People &gt; Members</b>, press <b>Invite</b> and enter <code>"+OUR_EMAIL+"</code>."+go("https://platform.openai.com/settings/organization/people","Open Members"),
+      "Press <b>Do it for me</b> below. We create the key and connect it. You can remove us any time."
+    ],
+    cost: "OpenAI bills you for usage. Set a monthly limit in Billing if you want a cap." },
+  openrouter: { name: "OpenRouter", what: "One account for many AI models, with a spending limit per key.",
+    diy: [
+      "Sign in or create your account."+go("https://openrouter.ai/","Open OpenRouter"),
+      "Add credits. Usage is billed by OpenRouter directly to you."+go("https://openrouter.ai/settings/credits","Open Credits"),
+      "Create a key: name it <code>n8n</code> and set a <b>credit limit</b> (recommended), then copy it."+go("https://openrouter.ai/settings/keys","Open Keys"),
+      "In your n8n, press <b>Create credential</b>, choose <b>OpenRouter</b>, paste the key, then <b>Save</b>. "+n8nLink()
+    ],
+    dfy: [
+      "Add credits. Only you can do this part."+go("https://openrouter.ai/settings/credits","Open Credits"),
+      "Press <b>Do it for me</b> below. We will contact you to finish the key together, or you can lend us your login for this task. We will remind you to change the password after."
+    ],
+    cost: "A credit limit on the key stops spending at the amount you choose." },
+  telegram: { name: "Telegram bot", what: "A bot that sends and receives messages for your automation.",
+    diy: [
+      "Open BotFather in Telegram and press <b>Start</b>."+go("https://t.me/BotFather","Open BotFather"),
+      "Send <code>/newbot</code>. Give it a name, then a username that ends in <code>bot</code>.",
+      "BotFather replies with a <b>token</b>. Copy it.",
+      "In your n8n, press <b>Create credential</b>, choose <b>Telegram API</b>, paste the token, then <b>Save</b>. "+n8nLink()
+    ],
+    dfy: [
+      "Turn on <b>Two-Step Verification</b> in Telegram: Settings &gt; Privacy and Security. Telegram asks for it to be on for at least 7 days before a bot can be moved to you.",
+      "Press <b>Do it for me</b> below. We create and connect the bot, then send you a link to it.",
+      "Open the bot and send it any message. Then we move ownership of the bot to your Telegram account."
+    ],
+    cost: "Telegram bots are free." },
+  google: { name: "Google (Gmail, Sheets, Drive)", what: "Lets your automation read and write your Google Sheets, Drive and Gmail.",
+    diy: [
+      "Create a Google Cloud project, for example named <code>n8n</code>."+go("https://console.cloud.google.com/projectcreate","Create project"),
+      "Enable the APIs you need: search and enable <b>Gmail API</b>, <b>Google Sheets API</b> and <b>Google Drive API</b>."+go("https://console.cloud.google.com/apis/library","Open API Library"),
+      "Set up the consent screen: choose <b>External</b>, fill in the app name and your email, and add your own email as a <b>test user</b>.",
+      "Create credentials: <b>Create credentials &gt; OAuth client ID &gt; Web application</b>. Under <b>Authorized redirect URIs</b> add: <code>"+(N8N?N8N:"https://your-n8n")+"/rest/oauth2-credential/callback</code>"+go("https://console.cloud.google.com/apis/credentials","Open Credentials"),
+      "Copy the <b>Client ID</b> and <b>Client Secret</b> into a Google credential in your n8n, then press <b>Sign in with Google</b>. "+n8nLink()
+    ],
+    dfy: [
+      "Create a Google Cloud project (one click)."+go("https://console.cloud.google.com/projectcreate","Create project"),
+      "Give us access to that project: <b>IAM &gt; Grant access</b>, enter <code>"+OUR_EMAIL+"</code>, role <b>Editor</b>."+go("https://console.cloud.google.com/iam-admin/iam","Open IAM"),
+      "Press <b>Do it for me</b> below. We set up everything.",
+      "At the end we send you one link to press <b>Sign in with Google</b> in your n8n. It must be your own Google account. Then remove us from the project if you like."
+    ],
+    cost: "Free for normal use. We recommend Do it for me for Google: it is the longest setup." },
+  meta: { name: "Facebook / Messenger / Instagram", what: "Lets your automation reply on your Page, Messenger and Instagram.",
+    diy: [
+      "This setup needs a Meta developer app and is long. We recommend <b>Do it for me</b>.",
+      "If you still want to do it yourself, press <b>I need help</b> and we will send a step-by-step guide for your case."
+    ],
+    dfy: [
+      "Open your Business settings and go to <b>Partners</b>."+go("https://business.facebook.com/settings","Open Business settings"),
+      "Press <b>Add &gt; Give a partner access to your assets</b>.",
+      "Enter our Business ID: <code>"+(OUR_META_ID && OUR_META_ID.indexOf("__")<0 ? OUR_META_ID : "we will send it to you")+"</code>.",
+      "Choose your <b>Facebook Page</b> and <b>Instagram account</b>, give <b>Full control</b>, then save. You stay the owner and can remove us any time.",
+      "Press <b>Do it for me</b> below so we know to start."
+    ],
+    cost: "Free. If Meta asks for business verification, only you, the owner, can upload those documents." },
+  paymongo: { name: "PayMongo (payments)", what: "Lets your automation create payment links and know when a customer has paid.",
+    diy: [
+      "Sign in to your PayMongo Dashboard."+go("https://dashboard.paymongo.com/","Open PayMongo"),
+      "Go to <b>Settings &gt; Developers</b>. You will see your test keys right away. Live keys appear once your account is activated.",
+      "Copy the <b>secret key</b>. In your n8n, create the credential we prepared for PayMongo and paste it there, then <b>Save</b>. "+n8nLink()
+    ],
+    dfy: [
+      "For your safety, payment accounts are always set up by you. We never sign in to a payment account.",
+      "Follow the steps under <b>I will do it</b>. Press <b>I need help</b> if anything is unclear and we will guide you."
+    ],
+    cost: "PayMongo charges its own fees per payment." }
+};
+var S = (D.services||[]).filter(function(s){return G[s];});
+var done = (D.done||[]).slice();
+var cur = S[0]; var mode = {};
+function save(action, service, text){
+  var m=document.getElementById("msg"); if(m) m.textContent="Saving...";
+  return fetch(location.href,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:action,service:service,text:text||""})})
+    .then(function(r){return r.json();}).then(function(j){ if(j.done) done=j.done; render(); var m2=document.getElementById("msg"); if(m2) m2.textContent=j.message||"Saved."; })
+    .catch(function(){ var m3=document.getElementById("msg"); if(m3) m3.textContent="Could not save. Please check your internet and try again."; });
+}
+function render(){
+  document.getElementById("hi").textContent = "Welcome, " + (D.name||"");
+  var n = S.filter(function(s){return done.indexOf(s)>=0;}).length;
+  document.getElementById("prog").textContent = n+" of "+S.length+" done"+(n===S.length&&S.length?" - all set, thank you!":"");
+  document.getElementById("barfill").style.width = (S.length? (n*100/S.length):0)+"%";
+  var t=""; S.forEach(function(s){ t+='<button class="tab'+(s===cur?' on':'')+'" onclick="pick(\''+s+'\')">'+G[s].name+(done.indexOf(s)>=0?'<span class="ok">&#10003;</span>':'')+'</button>'; });
+  document.getElementById("tabs").innerHTML=t;
+  if(!cur){ document.getElementById("card").innerHTML="<p>Nothing to set up yet. We will add the accounts your automation needs.</p>"; return; }
+  var g=G[cur], md=mode[cur]||"diy", steps=g[md];
+  var h='<h2>'+g.name+'</h2><div class="small">'+g.what+'</div>';
+  h+='<div class="mode"><button class="'+(md==="diy"?"on":"")+'" onclick="setMode(\'diy\')">I will do it</button><button class="'+(md==="dfy"?"on":"")+'" onclick="setMode(\'dfy\')">Do it for me</button></div>';
+  h+='<ol>'; steps.forEach(function(x){h+='<li>'+x+'</li>';}); h+='</ol>';
+  h+='<div class="note">'+g.cost+'</div>';
+  var isDone = done.indexOf(cur)>=0;
+  h+='<div class="actions">';
+  if(md==="dfy" && cur!=="paymongo") h+='<button class="btn p" onclick="save(\'dfy\',\''+cur+'\')">Do it for me</button>';
+  h+= isDone ? '<button class="btn s" onclick="save(\'undo\',\''+cur+'\')">Mark as not done</button>' : '<button class="btn p" onclick="save(\'done\',\''+cur+'\')">Mark as done</button>';
+  h+='<button class="btn s" onclick="toggleHelp()">I need help</button></div>';
+  h+='<div id="help"><textarea id="ht" maxlength="500" placeholder="Which step are you on and what do you see? Do not type any password or key here."></textarea><div class="actions"><button class="btn p" onclick="sendHelp()">Send to SVProTeam</button></div></div>';
+  h+='<div id="msg"></div>';
+  document.getElementById("card").innerHTML=h;
+}
+function pick(s){cur=s;render();}
+function setMode(m){mode[cur]=m;render();}
+function toggleHelp(){var e=document.getElementById("help");e.style.display=e.style.display==="block"?"none":"block";}
+function sendHelp(){var v=document.getElementById("ht").value.trim(); if(v.length<5){document.getElementById("msg").textContent="Please describe where you are stuck.";return;} save("help",cur,v);}
+render();
+</script>
+</body>
+</html>
