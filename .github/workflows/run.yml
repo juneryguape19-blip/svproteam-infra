@@ -1,9 +1,7 @@
 name: run-on-server
-# Runs the script named in RUN_SCRIPT on the Contabo server whenever it changes on main.
+# Runs the script named in RUN_SCRIPT on the server, on demand.
+# Manual only: scripts are now run through the n8n Tech Team, so pushes no longer trigger a run.
 on:
-  push:
-    branches: [main]
-    paths: ["RUN_SCRIPT", "scripts/**"]
   workflow_dispatch:
 concurrency: { group: server, cancel-in-progress: false }
 jobs:
