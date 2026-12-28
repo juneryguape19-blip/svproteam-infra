@@ -124,6 +124,8 @@ DUMP=$(find "$W" -name 'n8n.dump' | head -1)
 EXP=$(find "$W" -path '*/wf/*.json' | wc -l)
 docker run -d --name svpt-restoretest --network none -e POSTGRES_USER=n8n -e POSTGRES_PASSWORD=drill -e POSTGRES_DB=n8n postgres:16-alpine >/dev/null || fail "test database did not start"
 for i in $(seq 1 40); do docker exec svpt-restoretest pg_isready -U n8n -d n8n >/dev/null 2>&1 && break; sleep 2; done
+# the postgres image restarts once after its first start; wait for the real server
+sleep 8; for i in $(seq 1 30); do docker exec svpt-restoretest psql -U n8n -d n8n -Atc "select 1" >/dev/null 2>&1 && break; sleep 2; done
 docker exec -i svpt-restoretest pg_restore -U n8n -d n8n --no-owner --no-privileges < "$DUMP" >/dev/null 2>&1
 q() { docker exec svpt-restoretest psql -U n8n -d n8n -Atc "$1" 2>/dev/null; }
 p() { docker compose exec -T postgres psql -U n8n -d n8n -Atc "$1" </dev/null 2>/dev/null; }
