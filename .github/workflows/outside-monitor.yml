@@ -1,0 +1,28 @@
+name: outside-monitor
+# Watches our main server from outside (GitHub's machines), every 5 minutes.
+# If the server or n8n does not answer after 3 tries, this run fails and GitHub emails the owner.
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+concurrency: { group: outside-monitor, cancel-in-progress: false }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: n8n health (automation server)
+        run: |
+          for i in 1 2 3; do
+            if curl -fsS -m 15 https://n8n.svproteam.com/healthz | grep -q ok; then echo "n8n ok"; exit 0; fi
+            echo "try $i failed"; sleep 20
+          done
+          echo "::error::n8n.svproteam.com is not answering - check the Contabo server"; exit 1
+      - name: Customer website
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -m 15 https://automation.svproteam.com/ || true)
+            [ "$code" = "200" ] && { echo "site ok"; exit 0; }
+            echo "try $i got $code"; sleep 20
+          done
+          echo "::error::automation.svproteam.com is not answering"; exit 1

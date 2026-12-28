@@ -17,7 +17,7 @@ This repository holds the server scripts behind SVProTeam's managed n8n service.
 | **Backups every 6 hours** | Database dump + workflow export, **encrypted** before leaving the server, stored offsite for 30 days |
 | **Weekly restore drill** | The newest offsite backup is restored into an isolated database and compared with the live one, to prove it really works |
 | **24/7 monitoring** | Every 5 minutes: services, HTTP health, disk, memory, SSL expiry, backup age, drill result |
-| **Outside monitor** | A second system outside the server alerts if the whole server goes down |
+| **Outside monitor** | GitHub checks the server from outside every 5 minutes and emails the owner if it goes down |
 | **Emergency fixes** | The client describes the problem and presses a help button; a fix plan is prepared, approved once, run to the end, re-checked, and reported in plain English |
 | **Morning status email** | A short daily email in the client's own time zone: is everything running, and what expires soon |
 
