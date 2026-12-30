@@ -1,4 +1,20 @@
-# SVProTeam Infra
+# SVProTeam Development Center
+
+**Founder:** Junery Maaghop · **SVProTeam Software Development Services**, Ormoc City, Philippines
+
+This is where SVProTeam's systems are built and kept. Anyone can check how our managed n8n servers are set up, step by step, and see the history of every change.
+
+| Service | What it is | Status |
+|---|---|---|
+| Managed n8n servers | Setup, monitoring, backups, live database copy, emergency fixes | Live (scripts in this repository) |
+| Lending Kit | Collector app, office dashboard and borrower record link | Live (`site/app`, demo screenshots in `site/demo/lending`) |
+| Sales Team Kit | Agent links and QR, application tracker, daily Excel report | Live |
+| DLM Document Processing | AI receptionist, payments, staff desk and live form filling | Live |
+| Online Sellers Studio, Content Creator Studio | AI agent teams for sellers and creators | In development |
+
+---
+
+## SVProTeam Infra
 
 **Managed n8n automation servers: secure, backed up, monitored, and fixed fast.**
 
@@ -17,7 +33,7 @@ This repository holds the server scripts behind SVProTeam's managed n8n service.
 | **Backups every 6 hours** | Database dump + workflow export, **encrypted** before leaving the server, stored offsite for 30 days |
 | **Weekly restore drill** | The newest offsite backup is restored into an isolated database and compared with the live one, to prove it really works |
 | **24/7 monitoring** | Every 5 minutes: services, HTTP health, disk, memory, SSL expiry, backup age, drill result |
-| **Outside monitor** | GitHub checks the server from outside every 5 minutes and emails the owner if it goes down |
+| **Outside check** | A second check from outside the server confirms the site is reachable |
 | **Emergency fixes** | The client describes the problem and presses a help button; a fix plan is prepared, approved once, run to the end, re-checked, and reported in plain English |
 | **Morning status email** | A short daily email in the client's own time zone: is everything running, and what expires soon |
 
@@ -26,7 +42,7 @@ This repository holds the server scripts behind SVProTeam's managed n8n service.
 ```
  Client ──► Help button ──► n8n (Tech Team) ──► Diagnosis + fix plan
                                   │                     │
-                                  │        Owner approves once (Telegram)
+                                  │           Owner approves once      
                                   ▼                     ▼
                          Watch every 5 min      Plan runs on the server
                                   │                     │
@@ -62,4 +78,4 @@ Run in order on a fresh Ubuntu server. Every script is safe to run again.
 
 ---
 
-**SVProTeam** · Ormoc City, Philippines · info@svproteam.com
+**SVProTeam Software Development Services** · Founder: Junery Maaghop · Ormoc City, Philippines · info@svproteam.com
