@@ -67,8 +67,42 @@ Run in order on a fresh Ubuntu server. Every script is safe to run again.
 | `13-approved-plans.sh` | Runs a whole fix plan after one owner approval; every step logged |
 | `14-full-access.sh` | Access that is never lost: key backups, owner break-glass key |
 | `15-hardening.sh` | Redis memory setting, Docker log limits, encrypted offsite backups |
+| `16-live-copy.sh` | Live copy of the client database on a separate server, updated within seconds |
+| `tools/log-review-collect.sh` | Read-only daily log review: restarts, errors, failed workflows, disk and memory |
 
 `templates/` holds the client setup-helper page. `site/` holds static pages and demo screenshots (demo data only).
+
+## A peek at the code
+
+Short excerpts, so you can see how the work is done. The full scripts are in `scripts/` and `tools/`.
+
+**Every database is dumped, then n8n workflows are exported** (`scripts/03-backup.sh`):
+
+```bash
+for DB in $(docker compose exec -T postgres psql -U n8n -d n8n -Atc \
+    "SELECT datname FROM pg_database WHERE NOT datistemplate AND datname<>'postgres'"); do
+  docker compose exec -T postgres pg_dump -U n8n -d "$DB" -Fc > "$OUT/$DB.dump"
+done
+tar -czf "backups/svpt-$TS.tar.gz" -C backups "$TS"
+find backups -name 'svpt-*.tar.gz' -mtime +7 -delete   # 7 days on the server, 30 days offsite
+```
+
+**The daily log review counts failed workflows from the last 24 hours** (`tools/log-review-collect.sh`):
+
+```bash
+docker exec "$PG" psql -U n8n -d n8n -Atc "
+  select w.name, count(*) from execution_entity e
+  join workflow_entity w on w.id = e.\"workflowId\"
+  where e.\"startedAt\" > now() - interval '24 hours'
+    and e.status in ('error','crashed')
+  group by w.name order by 2 desc limit 8"
+```
+
+The results are written in plain English in the client's morning status email.
+
+## How we build
+
+Every system is designed around how the client's business actually runs: their rules, their process, their team. We build on proven open tools (n8n workflows and PostgreSQL databases), test everything end to end before it goes live, and keep watching it after launch.
 
 ## Principles
 
